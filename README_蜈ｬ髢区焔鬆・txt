@@ -1,0 +1,17 @@
+INTELLIGENCE SYSTEM — PWA 公開ファイル
+
+【GitHub Pagesへの配置】
+1. ZIPを展開します。
+2. 中にある index.html / manifest.webmanifest / service-worker.js / icons フォルダを、GitHubリポジトリの同じ階層（通常はルート）へアップロードします。
+3. GitHubの Settings → Pages で公開元ブランチと /(root) を選んで保存します。
+4. 発行された https://... のURLをiPhone/iPadのSafariで開きます。
+5. 共有メニューから「ホーム画面に追加」を選びます。
+
+【データ保存について】
+・データは各端末・各ブラウザ/PWA領域の localStorage に保存されます。サーバー送信や自動同期は行いません。
+・同じ端末でもSafariとホーム画面追加したPWAでは保存領域が別になる場合があります。
+・端末変更やブラウザデータ消去に備え、アプリ内 ARCHIVE の BACKUP EXPORT を定期的に実行してください。
+・別端末へ移すときは、移行先で BACKUP IMPORT を実行します。
+
+【注意】
+PWAはHTTPSで公開したURLから利用してください。HTMLファイルを直接開くだけではインストールやオフライン機能は有効になりません。
