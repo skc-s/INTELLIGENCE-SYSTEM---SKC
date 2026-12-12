@@ -419,8 +419,10 @@ async function deleteCurrentTab(){
   if(!memos.length) memos=[{id:Date.now(),title:"MEMO 01",body:""}];
   activeId=memos[0].id; realMode=false; reveal=false; saveMemos(); renderAll();
 }
-$("clearMemoBtn").addEventListener("click",()=>{
+$("clearMemoBtn").addEventListener("click",async()=>{
   const m=activeMemo(); if(!m||!m.body) return;
+  const ok=await systemConfirm("内容を消去しますか? この操作は元に戻せません。","CLEAR");
+  if(!ok) return;
   m.body=""; realMode=false; reveal=false; saveMemos(); renderAll();
 });
 $("memoModeBtn").addEventListener("click",()=>{realMode=!realMode;reveal=false;renderMemo()});
