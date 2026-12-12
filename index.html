@@ -94,9 +94,8 @@ header{display:flex;align-items:center;gap:13px;padding:0 0 10px;border-bottom:1
 .memo-tab{flex:none;font-size:9px;letter-spacing:1px;color:#78cde9;background:rgba(5,18,31,.7);border:1px solid rgba(72,220,255,.22);border-radius:6px;padding:8px 11px;white-space:nowrap;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .memo-tab.active{color:var(--cyan);border-color:var(--cyan);background:rgba(25,145,190,.24)}
 .memo-tab-add{flex:none;font-size:11px;color:var(--cyan);background:rgba(5,18,31,.7);border:1px dashed rgba(72,220,255,.4);border-radius:6px;padding:8px 11px}
-.trash-btn{flex:none;position:relative;width:34px;height:34px;display:grid;place-items:center;color:#78cde9;background:rgba(5,18,31,.7);border:1px solid rgba(72,220,255,.22);border-radius:6px;padding:0}
-.trash-btn svg{width:16px;height:16px}
-.trash-badge{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;border-radius:8px;background:#ff5b7a;color:#fff;font-size:9px;line-height:16px;text-align:center;padding:0 4px}
+.delete-btn{flex:none;position:relative;width:34px;height:34px;display:grid;place-items:center;color:#78cde9;background:rgba(5,18,31,.7);border:1px solid rgba(72,220,255,.22);border-radius:6px;padding:0}
+.delete-btn svg{width:16px;height:16px}
 .quick-note{min-width:0;position:relative;overflow:hidden;border:1px solid rgba(72,220,255,.18);border-radius:9px;background:rgba(3,11,21,.45);padding:7px}
 .quick-note textarea{
   position:relative;z-index:1;display:block;width:100%;min-height:270px;
@@ -140,14 +139,6 @@ footer{text-align:center;color:#54748b;font-size:8px;letter-spacing:2px;padding:
 .menu-list{display:grid;gap:8px}
 .menu-list button{border:1px solid rgba(72,220,255,.25);background:rgba(5,18,31,.7);color:#91bfd3;border-radius:7px;padding:12px;font-size:11px;text-align:left}
 .menu-list button.danger{border-color:rgba(255,113,137,.55);background:rgba(160,45,70,.16);color:#ff9aac}
-.trash-list{display:grid;gap:8px;max-height:50vh;overflow:auto;margin-bottom:17px}
-.trash-item{display:flex;align-items:center;gap:8px;border:1px solid rgba(72,220,255,.2);border-radius:7px;padding:9px 10px;font-size:11px}
-.trash-item span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a9dff2}
-.trash-item button{flex:none;font-size:9px;padding:6px 8px;border-radius:5px;border:1px solid rgba(72,220,255,.25);background:rgba(5,18,31,.7);color:#91bfd3}
-.trash-item button.danger{border-color:rgba(255,113,137,.55);color:#ff9aac}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:1200;display:none;align-items:center;gap:12px;padding:11px 14px;border:1px solid rgba(72,220,255,.45);border-radius:9px;background:#0b1e30;color:var(--text);font-size:11px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transition:opacity .18s,transform .18s}
-.toast.show{display:flex;opacity:1;transform:translateX(-50%) translateY(0)}
-.toast button{border:1px solid rgba(93,240,189,.5);background:rgba(30,120,80,.2);color:var(--green);border-radius:6px;padding:7px 10px;font-size:10px}
 .cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}
 .cal-nav button{font-size:11px;color:var(--cyan);background:rgba(5,18,31,.7);border:1px solid rgba(72,220,255,.25);border-radius:6px;padding:8px 11px}
 .cal-nav strong{font-size:13px;letter-spacing:1px;color:var(--cyan)}
@@ -262,8 +253,6 @@ footer{text-align:center;color:#54748b;font-size:8px;letter-spacing:2px;padding:
 </main>
 </div>
 
-<div class="toast" id="toast"><span id="toastText"></span><button id="toastUndo" type="button">UNDO</button></div>
-
 <div class="system-dialog-backdrop" id="systemDialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
   <div class="system-dialog">
     <div class="dialog-top"><div class="dialog-mark">!</div><strong id="dialogTitle">SYSTEM CONFIRMATION</strong></div>
@@ -291,17 +280,8 @@ footer{text-align:center;color:#54748b;font-size:8px;letter-spacing:2px;padding:
     <div class="dialog-top"><div class="dialog-mark" style="border-color:rgba(72,220,255,.5);color:var(--cyan)">≡</div><strong id="tabMenuTitle">TAB</strong></div>
     <div class="menu-list">
       <button id="tabRenameBtn" type="button">✎ <span data-i18n="renameTab">タブの名前を変更</span></button>
-      <button id="tabDeleteBtn" class="danger" type="button">🗑 <span data-i18n="deleteTab">タブを削除</span></button>
       <button id="tabMenuCancel" type="button">CANCEL</button>
     </div>
-  </div>
-</div>
-
-<div class="system-dialog-backdrop" id="trashDialog" role="dialog" aria-modal="true">
-  <div class="system-dialog">
-    <div class="dialog-top"><div class="dialog-mark" style="border-color:rgba(72,220,255,.5);color:var(--cyan)">🗑</div><strong data-i18n="trash">ゴミ箱</strong></div>
-    <div class="trash-list" id="trashList"></div>
-    <div class="dialog-actions"><button class="dialog-cancel" id="trashClose" style="flex:1">CLOSE</button></div>
   </div>
 </div>
 
@@ -309,7 +289,6 @@ footer{text-align:center;color:#54748b;font-size:8px;letter-spacing:2px;padding:
 const $=id=>document.getElementById(id);
 const MEMOS_KEY="pis_memos_v2";
 const DATE_MEMOS_KEY="pis_date_memos_v2";
-const TRASH_KEY="pis_trash_v2";
 const UI_LANG_KEY="pis_ui_lang";
 const DUMMY_LANG_KEY="pis_dummy_lang";
 const LANGS=[
@@ -320,16 +299,16 @@ const LANGS=[
 ];
 const langName=c=>(LANGS.find(l=>l.code===c)||LANGS[0]).name;
 const I18N={
-  ja:{online:"ONLINE",currentDate:"CURRENT DATE",pressHold:"長押しで<br>本文を表示",switchReal:"切替<br>本文モード",switchDummy:"切替<br>ダミーモード",autoSave:"この端末に自動保存",showingReal:"実際のメモを表示中",showingDummy:"ダミー文を表示中",back:"← 戻る",renameTab:"タブの名前を変更",deleteTab:"タブを削除",trash:"ゴミ箱",restore:"復元",deleteForever:"完全削除",emptyTrash:"ゴミ箱は空です",cleared:"内容を消去しました",undo:"元に戻す",renameTitle:"タブの名前を変更",save:"保存",cancel:"キャンセル",confirm:"確認",calendarMemo:"日付メモ",deletedTab:"タブをゴミ箱に移動しました"},
-  en:{online:"ONLINE",currentDate:"CURRENT DATE",pressHold:"PRESS & HOLD<br>SHOW REAL MEMO",switchReal:"SWITCH TO<br>REAL MEMO MODE",switchDummy:"SWITCH TO<br>DUMMY MODE",autoSave:"Auto-saved on this device",showingReal:"Showing real memo",showingDummy:"Showing dummy text",back:"← BACK",renameTab:"Rename tab",deleteTab:"Delete tab",trash:"Trash",restore:"Restore",deleteForever:"Delete forever",emptyTrash:"Trash is empty",cleared:"Content cleared",undo:"UNDO",renameTitle:"RENAME TAB",save:"SAVE",cancel:"CANCEL",confirm:"CONFIRM",calendarMemo:"Date memo",deletedTab:"Tab moved to trash"},
-  zh:{online:"在线",currentDate:"当前日期",pressHold:"长按<br>显示真实备忘",switchReal:"切换到<br>真实备忘模式",switchDummy:"切换到<br>虚拟模式",autoSave:"已自动保存在此设备",showingReal:"正在显示真实备忘",showingDummy:"正在显示虚拟文本",back:"← 返回",renameTab:"重命名标签",deleteTab:"删除标签",trash:"回收站",restore:"恢复",deleteForever:"永久删除",emptyTrash:"回收站为空",cleared:"内容已清除",undo:"撤销",renameTitle:"重命名标签",save:"保存",cancel:"取消",confirm:"确认",calendarMemo:"日期备忘",deletedTab:"标签已移入回收站"},
-  ko:{online:"온라인",currentDate:"현재 날짜",pressHold:"길게 눌러<br>실제 메모 표시",switchReal:"전환<br>실제 메모 모드",switchDummy:"전환<br>더미 모드",autoSave:"이 기기에 자동 저장됨",showingReal:"실제 메모 표시 중",showingDummy:"더미 문장 표시 중",back:"← 뒤로",renameTab:"탭 이름 변경",deleteTab:"탭 삭제",trash:"휴지통",restore:"복원",deleteForever:"완전 삭제",emptyTrash:"휴지통이 비어 있습니다",cleared:"내용을 지웠습니다",undo:"실행 취소",renameTitle:"탭 이름 변경",save:"저장",cancel:"취소",confirm:"확인",calendarMemo:"날짜 메모",deletedTab:"탭을 휴지통으로 이동했습니다"},
-  es:{online:"EN LÍNEA",currentDate:"FECHA ACTUAL",pressHold:"MANTÉN PULSADO<br>PARA VER LA NOTA REAL",switchReal:"CAMBIAR A<br>MODO DE NOTA REAL",switchDummy:"CAMBIAR A<br>MODO FICTICIO",autoSave:"Guardado automático en este dispositivo",showingReal:"Mostrando la nota real",showingDummy:"Mostrando texto ficticio",back:"← ATRÁS",renameTab:"Cambiar nombre de la pestaña",deleteTab:"Eliminar pestaña",trash:"Papelera",restore:"Restaurar",deleteForever:"Eliminar para siempre",emptyTrash:"La papelera está vacía",cleared:"Contenido borrado",undo:"DESHACER",renameTitle:"CAMBIAR NOMBRE DE PESTAÑA",save:"GUARDAR",cancel:"CANCELAR",confirm:"CONFIRMAR",calendarMemo:"Nota de fecha",deletedTab:"Pestaña movida a la papelera"},
-  fr:{online:"EN LIGNE",currentDate:"DATE ACTUELLE",pressHold:"MAINTENEZ<br>POUR VOIR LA VRAIE NOTE",switchReal:"PASSER EN<br>MODE VRAIE NOTE",switchDummy:"PASSER EN<br>MODE FICTIF",autoSave:"Enregistré automatiquement sur cet appareil",showingReal:"Affichage de la vraie note",showingDummy:"Affichage du texte fictif",back:"← RETOUR",renameTab:"Renommer l’onglet",deleteTab:"Supprimer l’onglet",trash:"Corbeille",restore:"Restaurer",deleteForever:"Supprimer définitivement",emptyTrash:"La corbeille est vide",cleared:"Contenu effacé",undo:"ANNULER",renameTitle:"RENOMMER L’ONGLET",save:"ENREGISTRER",cancel:"ANNULER",confirm:"CONFIRMER",calendarMemo:"Note de date",deletedTab:"Onglet déplacé dans la corbeille"},
-  de:{online:"ONLINE",currentDate:"AKTUELLES DATUM",pressHold:"GEDRÜCKT HALTEN<br>FÜR DIE ECHTE NOTIZ",switchReal:"WECHSELN ZUM<br>ECHTEN NOTIZMODUS",switchDummy:"WECHSELN ZUM<br>DUMMY-MODUS",autoSave:"Automatisch auf diesem Gerät gespeichert",showingReal:"Echte Notiz wird angezeigt",showingDummy:"Dummy-Text wird angezeigt",back:"← ZURÜCK",renameTab:"Tab umbenennen",deleteTab:"Tab löschen",trash:"Papierkorb",restore:"Wiederherstellen",deleteForever:"Endgültig löschen",emptyTrash:"Papierkorb ist leer",cleared:"Inhalt gelöscht",undo:"RÜCKGÄNGIG",renameTitle:"TAB UMBENENNEN",save:"SPEICHERN",cancel:"ABBRECHEN",confirm:"BESTÄTIGEN",calendarMemo:"Datumsnotiz",deletedTab:"Tab in den Papierkorb verschoben"},
-  pt:{online:"ONLINE",currentDate:"DATA ATUAL",pressHold:"SEGURE<br>PARA VER A NOTA REAL",switchReal:"MUDAR PARA<br>MODO DE NOTA REAL",switchDummy:"MUDAR PARA<br>MODO FICTÍCIO",autoSave:"Salvo automaticamente neste dispositivo",showingReal:"Mostrando a nota real",showingDummy:"Mostrando texto fictício",back:"← VOLTAR",renameTab:"Renomear aba",deleteTab:"Excluir aba",trash:"Lixeira",restore:"Restaurar",deleteForever:"Excluir para sempre",emptyTrash:"A lixeira está vazia",cleared:"Conteúdo apagado",undo:"DESFAZER",renameTitle:"RENOMEAR ABA",save:"SALVAR",cancel:"CANCELAR",confirm:"CONFIRMAR",calendarMemo:"Nota da data",deletedTab:"Aba movida para a lixeira"},
-  ru:{online:"В СЕТИ",currentDate:"ТЕКУЩАЯ ДАТА",pressHold:"УДЕРЖИВАЙТЕ,<br>ЧТОБЫ ПОКАЗАТЬ ЗАМЕТКУ",switchReal:"ПЕРЕЙТИ В<br>РЕЖИМ ЗАМЕТКИ",switchDummy:"ПЕРЕЙТИ В<br>РЕЖИМ-ПУСТЫШКУ",autoSave:"Автосохранение на этом устройстве",showingReal:"Показана настоящая заметка",showingDummy:"Показан фиктивный текст",back:"← НАЗАД",renameTab:"Переименовать вкладку",deleteTab:"Удалить вкладку",trash:"Корзина",restore:"Восстановить",deleteForever:"Удалить навсегда",emptyTrash:"Корзина пуста",cleared:"Содержимое очищено",undo:"ОТМЕНИТЬ",renameTitle:"ПЕРЕИМЕНОВАТЬ ВКЛАДКУ",save:"СОХРАНИТЬ",cancel:"ОТМЕНА",confirm:"ПОДТВЕРДИТЬ",calendarMemo:"Заметка на дату",deletedTab:"Вкладка перемещена в корзину"},
-  ar:{online:"متصل",currentDate:"التاريخ الحالي",pressHold:"اضغط مطولاً<br>لعرض المذكرة الحقيقية",switchReal:"التبديل إلى<br>وضع المذكرة الحقيقية",switchDummy:"التبديل إلى<br>الوضع الوهمي",autoSave:"حفظ تلقائي على هذا الجهاز",showingReal:"يتم عرض المذكرة الحقيقية",showingDummy:"يتم عرض النص الوهمي",back:"← رجوع",renameTab:"إعادة تسمية التبويب",deleteTab:"حذف التبويب",trash:"سلة المهملات",restore:"استعادة",deleteForever:"حذف نهائي",emptyTrash:"سلة المهملات فارغة",cleared:"تم مسح المحتوى",undo:"تراجع",renameTitle:"إعادة تسمية التبويب",save:"حفظ",cancel:"إلغاء",confirm:"تأكيد",calendarMemo:"مذكرة التاريخ",deletedTab:"تم نقل التبويب إلى سلة المهملات"}
+  ja:{online:"ONLINE",currentDate:"CURRENT DATE",pressHold:"長押しで<br>本文を表示",switchReal:"切替<br>本文モード",switchDummy:"切替<br>ダミーモード",autoSave:"この端末に自動保存",showingReal:"実際のメモを表示中",showingDummy:"ダミー文を表示中",back:"← 戻る",renameTab:"タブの名前を変更",deleteTab:"タブを削除",renameTitle:"タブの名前を変更",save:"保存",cancel:"キャンセル",confirm:"確認",calendarMemo:"日付メモ"},
+  en:{online:"ONLINE",currentDate:"CURRENT DATE",pressHold:"PRESS & HOLD<br>SHOW REAL MEMO",switchReal:"SWITCH TO<br>REAL MEMO MODE",switchDummy:"SWITCH TO<br>DUMMY MODE",autoSave:"Auto-saved on this device",showingReal:"Showing real memo",showingDummy:"Showing dummy text",back:"← BACK",renameTab:"Rename tab",deleteTab:"Delete tab",renameTitle:"RENAME TAB",save:"SAVE",cancel:"CANCEL",confirm:"CONFIRM",calendarMemo:"Date memo"},
+  zh:{online:"在线",currentDate:"当前日期",pressHold:"长按<br>显示真实备忘",switchReal:"切换到<br>真实备忘模式",switchDummy:"切换到<br>虚拟模式",autoSave:"已自动保存在此设备",showingReal:"正在显示真实备忘",showingDummy:"正在显示虚拟文本",back:"← 返回",renameTab:"重命名标签",deleteTab:"删除标签",renameTitle:"重命名标签",save:"保存",cancel:"取消",confirm:"确认",calendarMemo:"日期备忘"},
+  ko:{online:"온라인",currentDate:"현재 날짜",pressHold:"길게 눌러<br>실제 메모 표시",switchReal:"전환<br>실제 메모 모드",switchDummy:"전환<br>더미 모드",autoSave:"이 기기에 자동 저장됨",showingReal:"실제 메모 표시 중",showingDummy:"더미 문장 표시 중",back:"← 뒤로",renameTab:"탭 이름 변경",deleteTab:"탭 삭제",renameTitle:"탭 이름 변경",save:"저장",cancel:"취소",confirm:"확인",calendarMemo:"날짜 메모"},
+  es:{online:"EN LÍNEA",currentDate:"FECHA ACTUAL",pressHold:"MANTÉN PULSADO<br>PARA VER LA NOTA REAL",switchReal:"CAMBIAR A<br>MODO DE NOTA REAL",switchDummy:"CAMBIAR A<br>MODO FICTICIO",autoSave:"Guardado automático en este dispositivo",showingReal:"Mostrando la nota real",showingDummy:"Mostrando texto ficticio",back:"← ATRÁS",renameTab:"Cambiar nombre de la pestaña",deleteTab:"Eliminar pestaña",renameTitle:"CAMBIAR NOMBRE DE PESTAÑA",save:"GUARDAR",cancel:"CANCELAR",confirm:"CONFIRMAR",calendarMemo:"Nota de fecha"},
+  fr:{online:"EN LIGNE",currentDate:"DATE ACTUELLE",pressHold:"MAINTENEZ<br>POUR VOIR LA VRAIE NOTE",switchReal:"PASSER EN<br>MODE VRAIE NOTE",switchDummy:"PASSER EN<br>MODE FICTIF",autoSave:"Enregistré automatiquement sur cet appareil",showingReal:"Affichage de la vraie note",showingDummy:"Affichage du texte fictif",back:"← RETOUR",renameTab:"Renommer l’onglet",deleteTab:"Supprimer l’onglet",renameTitle:"RENOMMER L’ONGLET",save:"ENREGISTRER",cancel:"ANNULER",confirm:"CONFIRMER",calendarMemo:"Note de date"},
+  de:{online:"ONLINE",currentDate:"AKTUELLES DATUM",pressHold:"GEDRÜCKT HALTEN<br>FÜR DIE ECHTE NOTIZ",switchReal:"WECHSELN ZUM<br>ECHTEN NOTIZMODUS",switchDummy:"WECHSELN ZUM<br>DUMMY-MODUS",autoSave:"Automatisch auf diesem Gerät gespeichert",showingReal:"Echte Notiz wird angezeigt",showingDummy:"Dummy-Text wird angezeigt",back:"← ZURÜCK",renameTab:"Tab umbenennen",deleteTab:"Tab löschen",renameTitle:"TAB UMBENENNEN",save:"SPEICHERN",cancel:"ABBRECHEN",confirm:"BESTÄTIGEN",calendarMemo:"Datumsnotiz"},
+  pt:{online:"ONLINE",currentDate:"DATA ATUAL",pressHold:"SEGURE<br>PARA VER A NOTA REAL",switchReal:"MUDAR PARA<br>MODO DE NOTA REAL",switchDummy:"MUDAR PARA<br>MODO FICTÍCIO",autoSave:"Salvo automaticamente neste dispositivo",showingReal:"Mostrando a nota real",showingDummy:"Mostrando texto fictício",back:"← VOLTAR",renameTab:"Renomear aba",deleteTab:"Excluir aba",renameTitle:"RENOMEAR ABA",save:"SALVAR",cancel:"CANCELAR",confirm:"CONFIRMAR",calendarMemo:"Nota da data"},
+  ru:{online:"В СЕТИ",currentDate:"ТЕКУЩАЯ ДАТА",pressHold:"УДЕРЖИВАЙТЕ,<br>ЧТОБЫ ПОКАЗАТЬ ЗАМЕТКУ",switchReal:"ПЕРЕЙТИ В<br>РЕЖИМ ЗАМЕТКИ",switchDummy:"ПЕРЕЙТИ В<br>РЕЖИМ-ПУСТЫШКУ",autoSave:"Автосохранение на этом устройстве",showingReal:"Показана настоящая заметка",showingDummy:"Показан фиктивный текст",back:"← НАЗАД",renameTab:"Переименовать вкладку",deleteTab:"Удалить вкладку",renameTitle:"ПЕРЕИМЕНОВАТЬ ВКЛАДКУ",save:"СОХРАНИТЬ",cancel:"ОТМЕНА",confirm:"ПОДТВЕРДИТЬ",calendarMemo:"Заметка на дату"},
+  ar:{online:"متصل",currentDate:"التاريخ الحالي",pressHold:"اضغط مطولاً<br>لعرض المذكرة الحقيقية",switchReal:"التبديل إلى<br>وضع المذكرة الحقيقية",switchDummy:"التبديل إلى<br>الوضع الوهمي",autoSave:"حفظ تلقائي على هذا الجهاز",showingReal:"يتم عرض المذكرة الحقيقية",showingDummy:"يتم عرض النص الوهمي",back:"← رجوع",renameTab:"إعادة تسمية التبويب",deleteTab:"حذف التبويب",renameTitle:"إعادة تسمية التبويب",save:"حفظ",cancel:"إلغاء",confirm:"تأكيد",calendarMemo:"مذكرة التاريخ"}
 };
 const DUMMY={
   en:"/// SYSTEM STATUS REPORT\n\nAll systems are operating within normal parameters.\nRoutine diagnostics have been completed successfully.\n\nNETWORK STATUS:\nSecure connection established.\nNo critical alerts detected.\n\nNEXT SCHEDULED REVIEW:\nPending routine maintenance.\n\nACCESS LEVEL: STANDARD",
@@ -365,21 +344,13 @@ function loadMemos(){
 function saveMemos(){try{localStorage.setItem(MEMOS_KEY,JSON.stringify(memos))}catch(e){}}
 function loadDateMemos(){try{return JSON.parse(localStorage.getItem(DATE_MEMOS_KEY))||{}}catch(e){return{}}}
 function saveDateMemos(){try{localStorage.setItem(DATE_MEMOS_KEY,JSON.stringify(dateMemos))}catch(e){}}
-function loadTrash(){
-  let x=[];try{x=JSON.parse(localStorage.getItem(TRASH_KEY))||[]}catch(e){}
-  const now=Date.now(), kept=x.filter(m=>now-(m.deletedAt||now)<30*24*60*60*1000);
-  if(kept.length!==x.length){try{localStorage.setItem(TRASH_KEY,JSON.stringify(kept))}catch(e){}}
-  return kept;
-}
-function saveTrash(){try{localStorage.setItem(TRASH_KEY,JSON.stringify(trash))}catch(e){}}
 let memos=loadMemos();
 let dateMemos=loadDateMemos();
-let trash=loadTrash();
 let activeId=memos[0].id;
 let realMode=false, reveal=false, calReal=false, calReveal=false;
 let calYear=new Date().getFullYear(), calMonth=new Date().getMonth();
 let selectedDate=(function(){const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")})();
-let menuTabId=null, toastTimer=null;
+let menuTabId=null;
 
 function activeMemo(){return memos.find(m=>String(m.id)===String(activeId))||memos[0]}
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -392,14 +363,12 @@ function applyI18n(){
   $("renameSave").textContent=t("save");
   $("renameCancel").textContent=t("cancel");
   $("dialogCancel").textContent=t("cancel");
-  $("toastUndo").textContent=t("undo");
-  $("trashClose").textContent="CLOSE";
 }
 function renderTabs(){
-  const trashSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+  const deleteSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
   $("memoTabs").innerHTML=memos.map(m=>`<button type="button" class="memo-tab${String(m.id)===String(activeId)?" active":""}" data-id="${m.id}">${escapeHtml(m.title||"MEMO")}</button>`).join("")
     +`<button type="button" class="memo-tab-add" id="addMemoBtn">＋</button>`
-    +`<button type="button" class="trash-btn" id="trashBtn" aria-label="Trash">${trashSvg}${trash.length?`<span class="trash-badge">${trash.length}</span>`:""}</button>`;
+    +`<button type="button" class="delete-btn" id="deleteBtn" aria-label="Delete current tab">${deleteSvg}</button>`;
   document.querySelectorAll(".memo-tab").forEach(b=>{
     b.addEventListener("click",()=>{if(b.dataset.longPressed){delete b.dataset.longPressed;return}activeId=Number(b.dataset.id)||b.dataset.id;realMode=false;reveal=false;renderAll()});
     let lp=null;
@@ -408,7 +377,7 @@ function renderTabs(){
     b.addEventListener("contextmenu",e=>{e.preventDefault();menuTabId=b.dataset.id;openTabMenu()});
   });
   $("addMemoBtn").addEventListener("click",addMemo);
-  $("trashBtn").addEventListener("click",openTrash);
+  $("deleteBtn").addEventListener("click",deleteCurrentTab);
 }
 function renderMemo(){
   const m=activeMemo(), show=realMode||reveal, area=$("quickMemo");
@@ -442,46 +411,17 @@ function openRename(){
   $("renameDialog").classList.add("open");
   setTimeout(()=>$("renameInput").focus(),50);
 }
-async function deleteTab(){
-  const m=memos.find(x=>String(x.id)===String(menuTabId))||activeMemo();
-  const ok=await systemConfirm("「"+(m.title||"MEMO")+"」を削除します。ゴミ箱に移動します。",t("deleteTab"));
+async function deleteCurrentTab(){
+  const m=activeMemo(); if(!m) return;
+  const ok=await systemConfirm("「"+(m.title||"MEMO")+"」を削除します。この操作は元に戻せません。",t("deleteTab"));
   if(!ok) return;
-  trash.push({...m,deletedAt:Date.now()}); saveTrash();
   memos=memos.filter(x=>String(x.id)!==String(m.id));
   if(!memos.length) memos=[{id:Date.now(),title:"MEMO 01",body:""}];
   activeId=memos[0].id; realMode=false; reveal=false; saveMemos(); renderAll();
-  showToast(t("deletedTab"));
-}
-function openTrash(){
-  const list=$("trashList");
-  if(!trash.length){list.innerHTML=`<p style="color:#a9dff2;font-size:12px;margin:4px 0">${escapeHtml(t("emptyTrash"))}</p>`}
-  else{
-    list.innerHTML=trash.map((m,i)=>`<div class="trash-item"><span>${escapeHtml(m.title||"MEMO")}</span><button type="button" data-restore="${i}">${escapeHtml(t("restore"))}</button><button type="button" class="danger" data-purge="${i}">${escapeHtml(t("deleteForever"))}</button></div>`).join("");
-    list.querySelectorAll("[data-restore]").forEach(b=>b.addEventListener("click",()=>{
-      const m=trash.splice(Number(b.dataset.restore),1)[0]; saveTrash();
-      memos.push({id:m.id,title:m.title,body:m.body}); saveMemos(); renderAll(); openTrash();
-    }));
-    list.querySelectorAll("[data-purge]").forEach(b=>b.addEventListener("click",async()=>{
-      const ok=await systemConfirm(t("deleteForever")+"?",t("deleteForever"));
-      if(!ok) return;
-      trash.splice(Number(b.dataset.purge),1); saveTrash(); renderAll(); openTrash();
-    }));
-  }
-  $("trashDialog").classList.add("open");
-}
-function showToast(msg){
-  $("toastText").textContent=msg;
-  $("toast").classList.add("show");
-  clearTimeout(toastTimer); toastTimer=setTimeout(()=>$("toast").classList.remove("show"),10000);
 }
 $("clearMemoBtn").addEventListener("click",()=>{
   const m=activeMemo(); if(!m||!m.body) return;
-  const prev=m.body; m.body=""; realMode=false; reveal=false; saveMemos(); renderAll();
-  showToast(t("cleared"));
-  $("toastUndo").onclick=()=>{
-    m.body=prev; saveMemos(); renderAll();
-    $("toast").classList.remove("show");
-  };
+  m.body=""; realMode=false; reveal=false; saveMemos(); renderAll();
 });
 $("memoModeBtn").addEventListener("click",()=>{realMode=!realMode;reveal=false;renderMemo()});
 $("holdRevealBtn").addEventListener("pointerdown",e=>{e.preventDefault();reveal=true;renderMemo()});
@@ -490,7 +430,6 @@ $("quickMemo").addEventListener("input",()=>{
   if(realMode){clearTimeout(window.memoTimer);window.memoTimer=setTimeout(saveCurrent,250)}
 });
 $("tabRenameBtn").addEventListener("click",()=>{$("tabMenuDialog").classList.remove("open");openRename()});
-$("tabDeleteBtn").addEventListener("click",()=>{$("tabMenuDialog").classList.remove("open");deleteTab()});
 $("tabMenuCancel").addEventListener("click",()=>$("tabMenuDialog").classList.remove("open"));
 $("renameCancel").addEventListener("click",()=>$("renameDialog").classList.remove("open"));
 $("renameSave").addEventListener("click",()=>{
@@ -498,7 +437,6 @@ $("renameSave").addEventListener("click",()=>{
   const v=$("renameInput").value.trim(); if(v){m.title=v;saveMemos()}
   $("renameDialog").classList.remove("open"); renderAll();
 });
-$("trashClose").addEventListener("click",()=>$("trashDialog").classList.remove("open"));
 
 /* LANGUAGE MENUS */
 let langMenuTarget=null;
