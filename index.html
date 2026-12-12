@@ -165,6 +165,10 @@ footer{text-align:center;color:#54748b;font-size:8px;letter-spacing:2px;padding:
   .quick-note textarea{min-height:330px}
   .memo-dna{width:150px}
 }
+/* Mobile: lower the header by 18px so LANG / DUMMY buttons are easier to tap (v5). Desktop unchanged. */
+@media(max-width:650px){
+  .app{padding-top:calc(env(safe-area-inset-top) + 18px)}
+}
 @media(max-width:370px){
   .app{padding-left:12px;padding-right:12px}
   .brand h1{font-size:14px}
@@ -229,7 +233,7 @@ footer{text-align:center;color:#54748b;font-size:8px;letter-spacing:2px;padding:
         </svg>
       </div>
       <textarea id="quickMemo" placeholder="Private memo" spellcheck="false" class="dummy-mode"></textarea>
-      <div class="memo-privacy-actions"><button class="reveal" id="holdRevealBtn" type="button"><span data-i18n="pressHold">PRESS &amp; HOLD<br>SHOW REAL MEMO</span></button><button id="memoModeBtn" type="button"><span data-i18n="switchReal">SWITCH TO<br>REAL MEMO MODE</span></button></div>
+      <div class="memo-privacy-actions"><button class="reveal" id="holdRevealBtn" type="button"><span>PRESS &amp; HOLD<br>SHOW REAL MEMO</span></button><button id="memoModeBtn" type="button"><span>SWITCH TO<br>REAL MEMO MODE</span></button></div>
       <div class="quick-note-foot">
         <small id="quickMemoTime" data-i18n="autoSave">この端末に自動保存</small>
         <div class="quick-note-buttons"><button id="clearMemoBtn" type="button">CLEAR</button></div>
@@ -250,7 +254,7 @@ footer{text-align:center;color:#54748b;font-size:8px;letter-spacing:2px;padding:
     <div class="section-label" id="calSelectedLabel">2026-12-08</div>
     <div class="quick-note">
       <textarea id="calMemo" placeholder="Private memo" spellcheck="false" class="dummy-mode"></textarea>
-      <div class="memo-privacy-actions"><button class="reveal" id="holdRevealBtnCal" type="button"><span data-i18n="pressHold">PRESS &amp; HOLD<br>SHOW REAL MEMO</span></button><button id="calModeBtn" type="button"><span data-i18n="switchReal">SWITCH TO<br>REAL MEMO MODE</span></button></div>
+      <div class="memo-privacy-actions"><button class="reveal" id="holdRevealBtnCal" type="button"><span>PRESS &amp; HOLD<br>SHOW REAL MEMO</span></button><button id="calModeBtn" type="button"><span>SWITCH TO<br>REAL MEMO MODE</span></button></div>
       <div class="quick-note-foot"><small id="calMemoTime" data-i18n="autoSave">この端末に自動保存</small></div>
     </div>
   </div>
@@ -340,6 +344,9 @@ const DUMMY={
   ar:"/// تقرير حالة النظام\n\nجميع الأنظمة تعمل ضمن المعايير الطبيعية.\nاكتملت التشخيصات الروتينية بنجاح.\n\nحالة الشبكة:\nتم إنشاء اتصال آمن.\nلم يتم اكتشاف تنبيهات حرجة.\n\nالمراجعة المجدولة التالية:\nصيانة روتينية قيد الانتظار.\n\nمستوى الوصول: قياسي"
 };
 const t=k=>(I18N[uiLang]&&I18N[uiLang][k])||I18N.en[k]||k;
+/* Hold / mode buttons are fixed in English regardless of UI language (v5) */
+const SWITCH_REAL_LABEL="SWITCH TO<br>REAL MEMO MODE";
+const SWITCH_DUMMY_LABEL="SWITCH TO<br>DUMMY MODE";
 const dummyText=()=>DUMMY[dummyLang]||DUMMY.en;
 let uiLang="ja", dummyLang="en";
 try{uiLang=localStorage.getItem(UI_LANG_KEY)||"ja"}catch(e){}
@@ -408,7 +415,7 @@ function renderMemo(){
   area.classList.toggle("dummy-mode",!show);
   area.value=show?m.body:dummyText();
   area.readOnly=!show;
-  $("memoModeBtn").querySelector("span").innerHTML=realMode?t("switchDummy"):t("switchReal");
+  $("memoModeBtn").querySelector("span").innerHTML=realMode?SWITCH_DUMMY_LABEL:SWITCH_REAL_LABEL;
   $("quickMemoTime").textContent=show?t("showingReal"):t("showingDummy");
 }
 function renderAll(){applyI18n();renderTabs();renderMemo();renderCalendar();renderDateMemo()}
@@ -547,7 +554,7 @@ function renderDateMemo(){
   area.classList.toggle("dummy-mode",!show);
   area.value=show?(dateMemos[selectedDate]||""):dummyText();
   area.readOnly=!show;
-  $("calModeBtn").querySelector("span").innerHTML=calReal?t("switchDummy"):t("switchReal");
+  $("calModeBtn").querySelector("span").innerHTML=calReal?SWITCH_DUMMY_LABEL:SWITCH_REAL_LABEL;
   $("calMemoTime").textContent=show?t("showingReal"):t("showingDummy");
 }
 $("datePanel").addEventListener("click",()=>{
