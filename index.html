@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -11,7 +10,6 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="INTELLIGENCE">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
-
 <style>
 :root{
   --bg:#050a12;--panel:#0b1726;--cyan:#48dcff;--blue:#398aff;
@@ -33,7 +31,7 @@ body{
 ::-webkit-scrollbar{width:5px;height:5px}
 ::-webkit-scrollbar-track{background:#071321}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#48dcff,#247bba);border-radius:8px;border:1px solid #071321}
-button,input,textarea,select{font:inherit}
+button,input,textarea{font:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #dnaBackground{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.105;overflow:hidden}
 #dnaBackground svg{width:100%;height:100%}
@@ -44,6 +42,13 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
   position:relative;z-index:1;width:100%;max-width:none;margin:auto;
   padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
 }
+.top-bar{display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:0 0 8px;flex-wrap:wrap}
+.top-bar button{font-size:9px;letter-spacing:1px;color:#78cde9;background:rgba(5,18,31,.7);border:1px solid rgba(72,220,255,.22);border-radius:6px;padding:7px 9px;white-space:nowrap}
+.top-bar button.dummy-lang{color:var(--green);border-color:rgba(93,240,189,.4)}
+.lang-menu{position:fixed;z-index:1100;display:none;min-width:170px;max-height:70vh;overflow:auto;border:1px solid rgba(72,220,255,.4);border-radius:9px;background:#0b1e30;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:5px}
+.lang-menu.open{display:block}
+.lang-menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);font-size:12px;padding:10px 11px;border-radius:6px}
+.lang-menu button:hover,.lang-menu button.active{background:rgba(72,220,255,.16);color:var(--cyan)}
 header{display:flex;align-items:center;gap:13px;padding:0 0 10px;border-bottom:1px solid var(--line)}
 .logo{width:43px;height:43px;position:relative;display:grid;place-items:center;flex:none}
 .ring{position:absolute;inset:2px;border:1px solid var(--cyan);border-radius:50%;border-right-color:transparent;animation:spin 12s linear infinite}
@@ -60,17 +65,13 @@ header{display:flex;align-items:center;gap:13px;padding:0 0 10px;border-bottom:1
 .status i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);margin-right:5px}
 .status span{display:block;color:var(--muted);font-size:9px}
 .section-label{font-size:10px;letter-spacing:2px;color:var(--cyan);margin:17px 0 9px}
-
-/* COMPACT DATE */
 .date-panel{
   position:relative;display:grid;width:100%;text-align:left;color:var(--text);overflow:hidden;margin-top:9px;padding:7px 12px;
-  border:1px solid var(--line);border-radius:8px;
+  border:1px solid var(--line);border-radius:8px;cursor:pointer;
   background:linear-gradient(110deg,rgba(9,27,44,.96),rgba(6,17,30,.94));
-  display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;
-  min-height:49px;
+  grid-template-columns:1fr auto;align-items:center;gap:8px;min-height:49px;
 }
 .date-panel:after{content:"";position:absolute;right:0;top:0;width:3px;height:100%;background:linear-gradient(180deg,var(--cyan),var(--blue))}
-.date-left{min-width:0}
 .date-label{font-size:6px;letter-spacing:1.5px;color:var(--muted);margin-bottom:3px}
 .date-main{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .date-year,.date-number,.date-weekday{color:var(--cyan)}
@@ -82,14 +83,20 @@ header{display:flex;align-items:center;gap:13px;padding:0 0 10px;border-bottom:1
 .date-era-year{font-size:13px;font-weight:500;color:var(--cyan);margin-top:1px}
 .date-era-year small{font-size:7px;color:var(--muted);margin-left:2px}
 .date-time{font-size:7px;color:var(--muted);letter-spacing:.7px;margin-top:1px}
-
-/* QUICK MEMO */
 .overview-panel{
   position:relative;overflow:hidden;margin-top:8px;padding:8px;
   border:1px solid rgba(72,220,255,.34);border-radius:12px;
   background:linear-gradient(145deg,rgba(13,35,55,.96),rgba(5,14,25,.97));
   box-shadow:0 6px 24px rgba(0,0,0,.18),inset 0 0 24px rgba(36,150,210,.045);
 }
+.memo-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;align-items:center}
+.memo-tabs::-webkit-scrollbar{display:none}
+.memo-tab{flex:none;font-size:9px;letter-spacing:1px;color:#78cde9;background:rgba(5,18,31,.7);border:1px solid rgba(72,220,255,.22);border-radius:6px;padding:8px 11px;white-space:nowrap;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.memo-tab.active{color:var(--cyan);border-color:var(--cyan);background:rgba(25,145,190,.24)}
+.memo-tab-add{flex:none;font-size:11px;color:var(--cyan);background:rgba(5,18,31,.7);border:1px dashed rgba(72,220,255,.4);border-radius:6px;padding:8px 11px}
+.trash-btn{flex:none;position:relative;width:34px;height:34px;display:grid;place-items:center;color:#78cde9;background:rgba(5,18,31,.7);border:1px solid rgba(72,220,255,.22);border-radius:6px;padding:0}
+.trash-btn svg{width:16px;height:16px}
+.trash-badge{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;border-radius:8px;background:#ff5b7a;color:#fff;font-size:9px;line-height:16px;text-align:center;padding:0 4px}
 .quick-note{min-width:0;position:relative;overflow:hidden;border:1px solid rgba(72,220,255,.18);border-radius:9px;background:rgba(3,11,21,.45);padding:7px}
 .quick-note textarea{
   position:relative;z-index:1;display:block;width:100%;min-height:270px;
@@ -106,92 +113,15 @@ header{display:flex;align-items:center;gap:13px;padding:0 0 10px;border-bottom:1
 .quick-note-buttons{display:flex;gap:6px;flex:none}
 .quick-note-foot button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-size:8px;letter-spacing:.7px;color:#78cde9;background:rgba(5,18,31,.7);border:1px solid rgba(72,220,255,.22);border-radius:5px;padding:7px 8px;white-space:nowrap}
 .quick-note-foot button:active{opacity:.6}
-
 .memo-dna{position:absolute;z-index:0;right:-7px;top:40px;width:115px;height:calc(100% - 75px);min-height:250px;pointer-events:none;opacity:.16}
 .memo-dna svg{width:100%;height:100%;overflow:visible}
 .memo-dna path{fill:none;stroke:#48dcff;stroke-width:1.7}
 .memo-dna .memo-rungs{stroke:#398aff;stroke-width:1;opacity:.7}
-
-/* MODULES */
-.modules{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.module{text-align:left;min-height:105px;padding:14px;border-radius:10px;color:var(--text);border:1px solid var(--line);background:linear-gradient(145deg,rgba(14,34,54,.94),rgba(7,16,28,.95));position:relative;transition:transform .15s,border-color .15s}
-.module:active{transform:scale(.97);border-color:var(--cyan)}
-.module .ico{font-size:21px;color:var(--cyan);margin-bottom:10px}
-.module strong{font-size:12px;letter-spacing:1px;display:block}
-.module small{font-size:9px;color:var(--muted);display:block;margin-top:5px;line-height:1.5}
-.module .arrow{position:absolute;right:13px;bottom:13px;color:var(--cyan);font-size:14px}
-.module.reserved{opacity:.45;border-style:dashed;cursor:default}
 footer{text-align:center;color:#54748b;font-size:8px;letter-spacing:2px;padding:28px 0 8px}
-
-/* SCREENS */
-#viewport{position:relative;overflow:hidden;width:100%;touch-action:pan-y}
-.screen{display:none;width:100%;min-height:60vh;animation:screenIn .32s cubic-bezier(.2,.75,.25,1) both}
-.screen.active{display:block}
-@keyframes screenIn{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:translateX(0)}}
-.screen.leaving{display:block;position:absolute;inset:0;pointer-events:none;animation:screenOut .22s ease forwards}
-@keyframes screenOut{to{opacity:0;transform:translateX(-25px)}}
-.page-head{display:none}
-.page-head h2{font-size:21px;letter-spacing:2px;color:var(--cyan);margin:0}
-.page-head p{font-size:10px;color:var(--muted);margin:7px 0 0}
-.back{display:inline-flex;align-items:center;gap:8px;background:rgba(9,25,41,.7);border:1px solid var(--line);color:var(--cyan);font-size:11px;padding:11px 15px;border-radius:8px;margin:14px 0 2px;min-height:42px}
-.field,textarea,select{width:100%;border:1px solid var(--line);background:rgba(7,19,33,.94);color:#a9dff2;border-radius:7px;padding:14px;font-size:13px;outline:none}
-.field::placeholder,textarea::placeholder{color:#607d91}
-.field:focus,textarea:focus,select:focus{border-color:var(--cyan)}
-textarea{min-height:145px;line-height:1.8;resize:vertical;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;letter-spacing:.2px}
-.btn{border:1px solid rgba(72,220,255,.45);background:rgba(30,130,175,.16);color:var(--cyan);border-radius:7px;padding:12px 15px;font-size:11px;min-height:42px}
-.btn.primary{background:rgba(25,145,190,.24);border-color:var(--cyan)}
-.btn.danger{color:#ff8298;border-color:rgba(255,113,137,.4)}
-.btn:active,.back:active{opacity:.65}
-.stack{display:flex;flex-direction:column;gap:10px}
-.toolbar{display:flex;gap:8px;margin-bottom:12px}
-.toolbar .field{flex:1;min-width:0}
-.list{display:flex;flex-direction:column;gap:9px;margin-top:12px}
-.entry{border:1px solid var(--line);background:rgba(13,29,46,.86);padding:13px;border-radius:8px}
-.entry-top{display:flex;justify-content:space-between;gap:8px}
-.entry strong{font-size:12px;line-height:1.5;color:#a9dff2}
-.entry p{font-size:11px;color:#91bfd3;white-space:pre-wrap;line-height:1.8;margin:8px 0 0;word-break:break-word}
-.entry small{font-size:9px;color:var(--muted)}
-.actions{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}
-.actions .btn{padding:8px 11px;font-size:10px;min-height:36px}
-.empty{padding:24px 12px;border:1px dashed var(--line);border-radius:8px;text-align:center;color:var(--muted);font-size:11px}
-.progress{height:5px;background:#14283b;border-radius:5px;overflow:hidden;margin:12px 0}
-.progress span{height:100%;display:block;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
-.record-chart{width:100%;height:170px}
-.record-chart text{fill:var(--muted);font-size:9px}
-.bookmark-link{color:var(--cyan);font-size:11px;word-break:break-all}
-
-/* TOOL PANELS */
-.tool-panel{border:1px solid var(--line);border-radius:10px;background:rgba(8,20,34,.88);padding:14px;margin-top:12px}
-.tool-label{font-size:9px;color:var(--muted);letter-spacing:1.5px;margin:0 0 8px}
-.tool-output{border:1px solid rgba(72,220,255,.16);border-radius:7px;background:rgba(2,9,17,.65);padding:12px;color:#a9dff2;font-size:11px;line-height:1.8;word-break:break-word;white-space:pre-wrap}
-.clip-item{border:1px solid var(--line);background:rgba(13,29,46,.86);padding:12px;border-radius:8px;margin-top:9px}
-.clip-text{font-size:11px;line-height:1.7;color:#a9dff2;white-space:pre-wrap;word-break:break-word;max-height:120px;overflow:auto}
-
-/* WORLD CLOCK */
-.time-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.time-card{position:relative;overflow:hidden;min-height:145px;padding:12px 10px;border:1px solid rgba(72,220,255,.2);border-radius:9px;background:radial-gradient(circle at 50% 45%,rgba(30,130,190,.13),transparent 58%),linear-gradient(145deg,rgba(14,35,55,.96),rgba(4,13,24,.98))}
-.time-card:before{content:"";position:absolute;inset:5px;border:1px solid rgba(72,220,255,.07);border-radius:6px;pointer-events:none}
-.time-card:after{content:"";position:absolute;top:0;left:12px;width:35px;height:1px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
-.time-card-top{display:flex;align-items:center;justify-content:space-between;gap:4px;position:relative;z-index:2}
-.time-card small{font-size:7px;letter-spacing:1px;color:#91b5c8}
-.time-card .city-code{font-size:7px;color:var(--green);letter-spacing:1px}
-.time-orbit{width:43px;height:43px;position:absolute;right:9px;top:39px;border:1px solid rgba(72,220,255,.16);border-radius:50%;display:grid;place-items:center}
-.time-orbit:before{content:"";position:absolute;inset:5px;border:1px dashed rgba(72,220,255,.3);border-radius:50%;animation:spin 12s linear infinite}
-.time-orbit:after{content:"";position:absolute;width:5px;height:5px;top:0;left:19px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
-.time-orbit-core{width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c5f7ff,#278fc9 55%,#092b4b);box-shadow:0 0 12px rgba(72,220,255,.6);animation:pulse 2.5s infinite}
-.time-card strong{position:relative;z-index:2;display:block;font-size:clamp(18px,5vw,23px);color:var(--cyan);font-weight:400;margin-top:17px;font-variant-numeric:tabular-nums;letter-spacing:.5px;text-shadow:0 0 12px rgba(72,220,255,.3)}
-.time-card span{position:relative;z-index:2;display:block;font-size:8px;color:var(--muted);margin-top:5px}
-.time-card .time-zone{font-size:7px;color:#527b94;letter-spacing:.7px;margin-top:3px}
-.time-scan{position:absolute;left:0;right:0;height:1px;top:0;background:linear-gradient(90deg,transparent,rgba(72,220,255,.35),transparent);animation:timeScan 5s linear infinite;pointer-events:none}
-@keyframes timeScan{0%{transform:translateY(0);opacity:0}10%{opacity:.8}90%{opacity:.4}100%{transform:translateY(145px);opacity:0}}
-.world-clock-footer{display:flex;justify-content:space-between;gap:8px;margin-top:12px;padding-top:9px;border-top:1px solid rgba(72,220,255,.12);font-size:7px;letter-spacing:1px;color:#66859a}
-.world-clock-footer b{color:var(--green);font-weight:400}
-.qr-output{min-height:220px;display:grid;place-items:center;padding:15px;border:1px solid var(--line);border-radius:8px;background:#f5f8fb;margin-top:12px}
-.qr-output canvas,.qr-output img{max-width:100%;height:auto}
-.qr-output:empty:after{content:"QR CODE PREVIEW";color:#64788a;font-size:10px;letter-spacing:2px}
-.inline-note{font-size:9px;color:var(--muted);line-height:1.7;margin:9px 0}
-
-/* DIALOG */
+.memo-privacy-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.memo-privacy-actions button{min-height:58px;border-radius:8px;font-size:10px;letter-spacing:1px;border:1px solid rgba(72,220,255,.35);background:rgba(15,65,90,.35);color:var(--cyan)}
+.memo-privacy-actions .reveal{border-color:rgba(93,240,189,.4);color:var(--green)}
+#holdRevealBtn,#holdRevealBtnCal,#holdRevealBtn *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 .system-dialog-backdrop{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(1,6,13,.82);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
 .system-dialog-backdrop.open{display:flex;animation:dialogFade .18s ease}
 @keyframes dialogFade{from{opacity:0}to{opacity:1}}
@@ -205,10 +135,32 @@ textarea{min-height:145px;line-height:1.8;resize:vertical;font-family:-apple-sys
 .dialog-actions button{flex:1}
 .dialog-cancel{border:1px solid rgba(72,220,255,.25);background:rgba(5,18,31,.7);color:#91bfd3;border-radius:7px;padding:11px;font-size:10px}
 .dialog-confirm{border:1px solid rgba(255,113,137,.55);background:rgba(160,45,70,.16);color:#ff9aac;border-radius:7px;padding:11px;font-size:10px}
-
+.dialog-confirm.green{border-color:rgba(93,240,189,.5);background:rgba(30,120,80,.16);color:#8ff5c9}
+.dialog-input{width:100%;padding:11px 13px;border:1px solid rgba(72,220,255,.35);border-radius:7px;background:rgba(3,11,21,.76);color:var(--cyan);font-size:13px;outline:none;margin-bottom:17px}
+.menu-list{display:grid;gap:8px}
+.menu-list button{border:1px solid rgba(72,220,255,.25);background:rgba(5,18,31,.7);color:#91bfd3;border-radius:7px;padding:12px;font-size:11px;text-align:left}
+.menu-list button.danger{border-color:rgba(255,113,137,.55);background:rgba(160,45,70,.16);color:#ff9aac}
+.trash-list{display:grid;gap:8px;max-height:50vh;overflow:auto;margin-bottom:17px}
+.trash-item{display:flex;align-items:center;gap:8px;border:1px solid rgba(72,220,255,.2);border-radius:7px;padding:9px 10px;font-size:11px}
+.trash-item span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a9dff2}
+.trash-item button{flex:none;font-size:9px;padding:6px 8px;border-radius:5px;border:1px solid rgba(72,220,255,.25);background:rgba(5,18,31,.7);color:#91bfd3}
+.trash-item button.danger{border-color:rgba(255,113,137,.55);color:#ff9aac}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:1200;display:none;align-items:center;gap:12px;padding:11px 14px;border:1px solid rgba(72,220,255,.45);border-radius:9px;background:#0b1e30;color:var(--text);font-size:11px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transition:opacity .18s,transform .18s}
+.toast.show{display:flex;opacity:1;transform:translateX(-50%) translateY(0)}
+.toast button{border:1px solid rgba(93,240,189,.5);background:rgba(30,120,80,.2);color:var(--green);border-radius:6px;padding:7px 10px;font-size:10px}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}
+.cal-nav button{font-size:11px;color:var(--cyan);background:rgba(5,18,31,.7);border:1px solid rgba(72,220,255,.25);border-radius:6px;padding:8px 11px}
+.cal-nav strong{font-size:13px;letter-spacing:1px;color:var(--cyan)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-dow{font-size:8px;text-align:center;color:var(--muted);letter-spacing:1px;padding:4px 0}
+.cal-day{position:relative;min-height:40px;border:1px solid rgba(72,220,255,.18);border-radius:6px;background:rgba(3,11,21,.5);color:var(--text);font-size:12px}
+.cal-day.other{opacity:.3}
+.cal-day.today{border-color:var(--cyan)}
+.cal-day.selected{background:rgba(25,145,190,.35);border-color:var(--cyan);color:var(--cyan)}
+.cal-day .dot{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--green)}
+.hidden{display:none!important}
 @media(min-width:650px){
   .app{padding-left:24px;padding-right:24px}
-  .modules{grid-template-columns:repeat(3,1fr)}
   .overview-panel{padding:8px}
   .quick-note textarea{min-height:330px}
   .memo-dna{width:150px}
@@ -220,10 +172,6 @@ textarea{min-height:145px;line-height:1.8;resize:vertical;font-family:-apple-sys
   .quick-note{padding:9px}
   .quick-note textarea{min-height:245px;padding:10px;font-size:12px}
   .memo-dna{width:95px}
-  .module{padding:13px;min-height:100px}
-  .time-card{padding:10px 8px;min-height:138px}
-  .time-card strong{font-size:18px}
-  .time-orbit{width:36px;height:36px;right:7px}
   .quick-note-foot{align-items:flex-start}
   .quick-note-foot small{max-width:90px}
   .quick-note-buttons{gap:4px}
@@ -232,48 +180,18 @@ textarea{min-height:145px;line-height:1.8;resize:vertical;font-family:-apple-sys
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
 }
-
-/* ADDED MODULES */
-.memo-privacy-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
-.memo-privacy-actions button{min-height:58px;border-radius:8px;font-size:10px;letter-spacing:1px;border:1px solid rgba(72,220,255,.35);background:rgba(15,65,90,.35);color:var(--cyan)}
-.memo-privacy-actions .reveal{border-color:rgba(93,240,189,.4);color:var(--green)}
-.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.calendar-title{font-size:17px;color:var(--cyan);letter-spacing:1px}
-.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
-.calendar-grid span,.calendar-grid button{min-width:0;text-align:center;padding:10px 0;font-size:11px;border-radius:6px}
-.calendar-grid .weekday{color:var(--muted);font-size:9px}
-.calendar-grid button{border:1px solid rgba(72,220,255,.13);background:rgba(3,13,23,.7);color:#bdeeff}
-.calendar-grid button.today{border-color:var(--green);color:var(--green)}
-.calendar-grid button.selected{background:rgba(30,145,190,.3);border-color:var(--cyan)}
-.calc-result{font-size:22px;color:var(--green);font-weight:500;padding:10px 0}
-
-.calendar-grid button{min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:7px 1px}
-.calendar-grid button .day-number{font-size:12px;line-height:1.2}
-.calendar-grid button .holiday-name{font-size:7px;line-height:1.1;white-space:nowrap;letter-spacing:-.3px}
-.calendar-grid button.sunday,.calendar-grid button.holiday{color:#ff8298;border-color:rgba(255,113,137,.2)}
-.calendar-grid button.saturday{color:#79baff}
-.calendar-grid button.today{box-shadow:inset 0 0 0 1px var(--green)}
-.calendar-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:9px;color:var(--muted)}
-.calendar-legend b{font-weight:500}
-.calendar-legend .sun{color:#ff8298}.calendar-legend .sat{color:#79baff}
-.calc-card{border:1px solid rgba(72,220,255,.22);border-radius:12px;padding:15px;background:linear-gradient(145deg,rgba(13,35,55,.9),rgba(4,13,24,.96));margin-top:12px}
-.calc-card h3{font-size:12px;color:var(--cyan);letter-spacing:1px;margin:0 0 13px}
-.calc-result-large{font-size:clamp(23px,7vw,31px);font-weight:600;color:var(--green);letter-spacing:.3px;margin:8px 0;overflow-wrap:anywhere}
-.calc-breakdown{font-size:11px;line-height:1.9;color:#9bc8db;white-space:pre-line}
-.calc-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.simple-memo-area{min-height:55vh;font-size:14px;line-height:1.9}.simple-memo-area.dummy-mode{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;caret-color:transparent}#holdRevealBtn,#simpleHoldRevealBtn,#holdRevealBtn *,#simpleHoldRevealBtn *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
-.simple-memo-status{font-size:9px;color:var(--muted);margin-top:8px}
-@media(max-width:370px){.calendar-grid{gap:2px}.calendar-grid button{min-height:49px}.calendar-grid button .holiday-name{font-size:6px}}
-
 </style>
-
 </head>
 <body>
 <div id="dnaBackground" aria-hidden="true">
   <svg viewBox="0 0 400 850" preserveAspectRatio="xMidYMid slice"><g id="backgroundDNA"></g></svg>
 </div>
-
 <div class="app">
+<div class="top-bar">
+  <button id="uiLangBtn" type="button">LANG: 日本語</button>
+  <button id="dummyLangBtn" class="dummy-lang" type="button">DUMMY: English</button>
+</div>
+<div class="lang-menu" id="langMenu" role="menu"></div>
 <header>
   <div class="logo"><div class="ring"></div><div class="ring2"></div><div class="core"></div></div>
   <div class="brand">
@@ -281,14 +199,13 @@ textarea{min-height:145px;line-height:1.8;resize:vertical;font-family:-apple-sys
     <h1>INTELLIGENCE SYSTEM</h1>
     <p>PRIVATE INFORMATION NETWORK</p>
   </div>
-  <div class="status"><i></i>ONLINE<span id="clock">--:--:--</span></div>
+  <div class="status"><i></i><span data-i18n="online">ONLINE</span><span id="clock">--:--:--</span></div>
 </header>
 
-<div id="viewport">
-<main id="home" class="screen active">
-  <button type="button" class="date-panel" onclick="navigate('timematrix')" aria-label="カレンダーを開く">
+<main id="home">
+  <button class="date-panel" id="datePanel" type="button" aria-label="Open calendar">
     <div class="date-left">
-      <div class="date-label">/// CURRENT DATE</div>
+      <div class="date-label">/// <span data-i18n="currentDate">CURRENT DATE</span></div>
       <div class="date-main">
         <span class="date-year" id="dateYear">2026</span>
         <span class="date-number" id="dateMonthDay">12.08</span>
@@ -303,226 +220,361 @@ textarea{min-height:145px;line-height:1.8;resize:vertical;font-family:-apple-sys
   </button>
 
   <div class="overview-panel">
-<div class="quick-note">
+    <div class="memo-tabs" id="memoTabs"></div>
+    <div class="quick-note">
       <div class="memo-dna" aria-hidden="true">
         <svg viewBox="0 0 120 300" preserveAspectRatio="none">
           <path id="memoDnaOne"/><path id="memoDnaTwo"/>
           <g id="memoDnaRungs"></g>
         </svg>
       </div>
-<textarea id="quickMemo" placeholder="Private memo" spellcheck="false" class="dummy-mode"></textarea>
-      <div class="memo-privacy-actions"><button class="reveal" id="holdRevealBtn" type="button">PRESS &amp; HOLD<br>SHOW REAL MEMO</button><button id="memoModeBtn" type="button" onclick="toggleMemoMode()">SWITCH TO<br>REAL MEMO MODE</button></div>
+      <textarea id="quickMemo" placeholder="Private memo" spellcheck="false" class="dummy-mode"></textarea>
+      <div class="memo-privacy-actions"><button class="reveal" id="holdRevealBtn" type="button"><span data-i18n="pressHold">PRESS &amp; HOLD<br>SHOW REAL MEMO</span></button><button id="memoModeBtn" type="button"><span data-i18n="switchReal">SWITCH TO<br>REAL MEMO MODE</span></button></div>
       <div class="quick-note-foot">
-        <small id="quickMemoTime">この端末に自動保存</small>
-        <div class="quick-note-buttons"><button onclick="clearQuickMemo()">CLEAR ×</button></div>
+        <small id="quickMemoTime" data-i18n="autoSave">この端末に自動保存</small>
+        <div class="quick-note-buttons"><button id="clearMemoBtn" type="button">CLEAR</button></div>
       </div>
     </div>
-  </div>
-
-  <div class="section-label">/// ACCESS TERMINALS</div>
-  <div class="modules">
-    <button class="module" onclick="navigate('simplememo')"><div class="ico">✎</div><strong>SIMPLE MEMO</strong><small>ひとつだけの個人メモ</small><span class="arrow">↗</span></button>
-    <button class="module" onclick="navigate('shopcalc')"><div class="ico">％</div><strong>SHOP CALCULATOR</strong><small>税込・税抜・割引計算</small><span class="arrow">↗</span></button>
   </div>
   <footer>PERSONAL INTELLIGENCE SYSTEM // LOCAL MODE</footer>
 </main>
 
-
-<section class="screen" id="shopcalc">
-  <button class="back" onclick="goBack()">← BACK</button>
-  <div class="page-head"><h2>SHOP CALCULATOR</h2><p>買い物中にすばやく計算</p></div>
-  <div class="calc-card">
-    <h3>01 / 消費税計算</h3>
-    <input class="field" id="shopPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="価格を入力（円）">
-    <label class="tool-label" style="display:block;margin-top:13px">税率</label>
-    <select class="field" id="shopTax"><option value="10">10% 標準税率</option><option value="8">8% 軽減税率</option></select>
-    <div class="calc-actions"><button class="btn primary" onclick="calculateShop('taxin')">税込価格から</button><button class="btn" onclick="calculateShop('taxout')">税抜価格から</button></div>
-    <div id="shopTaxResult" class="tool-output" style="margin-top:12px">価格を入力して計算してください。</div>
+<main id="calendarView" class="hidden">
+  <div class="cal-nav">
+    <button id="backHomeBtn" type="button" data-i18n="back">← BACK</button>
+    <strong id="calTitle">2026.12</strong>
+    <span style="display:flex;gap:6px"><button id="calPrevBtn" type="button">‹</button><button id="calNextBtn" type="button">›</button></span>
   </div>
-  <div class="calc-card">
-    <h3>02 / 割引計算</h3>
-    <input class="field" id="discountPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="元の価格（円）">
-    <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><input class="field" id="discountPercent" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="割引率"><span style="color:var(--cyan);white-space:nowrap">％ OFF</span></div>
-    <button class="btn primary" style="width:100%;margin-top:10px" onclick="calculateDiscount()">割引後の価格を計算</button>
-    <div id="discountResult" class="tool-output" style="margin-top:12px">割引率を入力して計算してください。</div>
-  </div>
-</section>
-
-
-<section class="screen" id="simplememo">
-  <button class="back" onclick="goBack()">← BACK</button>
-  <div class="page-head"><h2>SIMPLE MEMO</h2><p>ONE PRIVATE NOTE / LOCAL STORAGE</p></div>
-  <div class="tool-panel">
-    <textarea id="simpleMemoText" class="simple-memo-area dummy-mode" placeholder="Private memo" spellcheck="false"></textarea>
-    <div class="simple-memo-status" id="simpleMemoStatus">押している間だけ実際のメモを表示</div>
-    <div class="memo-privacy-actions"><button class="reveal" id="simpleHoldRevealBtn" type="button">PRESS &amp; HOLD<br>SHOW REAL MEMO</button><button id="simpleMemoModeBtn" type="button" onclick="toggleSimpleMemoMode()">SWITCH TO<br>REAL MEMO MODE</button></div>
-    <div class="quick-note-foot"><small id="simpleMemoTime">この端末に自動保存</small><div class="quick-note-buttons"><button onclick="clearSimpleMemo()">CLEAR ×</button></div></div>
-  </div>
-</section>
-
-
-
-<section class="screen" id="timematrix">
-  <button class="back" onclick="goBack()">← BACK</button>
-  <div class="page-head"><h2>CALENDAR</h2><p>MONTHLY DATE SYSTEM</p></div>
-  <div class="tool-panel">
-    <div class="calendar-head">
-      <button class="btn" onclick="changeCalendarMonth(-1)">← PREV</button>
-      <strong class="calendar-title" id="calendarMonthTitle">----</strong>
-      <button class="btn" onclick="changeCalendarMonth(1)">NEXT →</button>
-    </div>
-    <div class="calendar-grid" id="calendarGrid"></div>
-    <div class="calendar-legend"><b class="sun">● 日曜・祝日</b><b class="sat">● 土曜</b><span>祝日は日付の下に表示</span></div>
-    <div id="calendarSelected" class="tool-output" style="margin-top:12px">日付を選択してください。</div>
-    <button class="btn" style="width:100%;margin-top:9px" onclick="goCalendarToday()">TODAY</button>
-  </div>
-</section>
-
-
-
-<section class="screen" id="database">
-  <button class="back" onclick="goBack()">← BACK</button>
-  <div class="page-head"><h2>DATABASE</h2><p>情報・アイデア・メモを保存</p></div>
-  <div class="toolbar">
-    <input class="field" id="memoSearch" placeholder="保存データを検索..." oninput="renderMemos()">
-    <button class="btn primary" onclick="newMemo()">＋ 追加</button>
-  </div>
-  <div id="memoList" class="list"></div>
-</section>
-
-<section class="screen" id="editor">
-  <button class="back" onclick="goBack()">← BACK</button>
-  <div class="page-head"><h2 id="editorHeading">NEW DATA</h2><p>内容を入力して保存</p></div>
-  <div class="stack">
-    <textarea id="memoBody" placeholder="ここに内容を入力..."></textarea>
-    <button class="btn primary" onclick="saveMemo()">SAVE DATA</button>
-    <button class="btn danger" id="deleteMemoBtn" onclick="deleteMemo()" style="display:none">DELETE DATA</button>
-  </div>
-</section>
-
-<section class="screen" id="missions">
-  <button class="back" onclick="goBack()">← BACK</button>
-  <div class="page-head"><h2>MISSIONS</h2><p>目標・タスクを管理</p></div>
-  <div class="stack">
-    <input class="field" id="missionInput" placeholder="ミッション名">
-    <select class="field" id="missionPriority"><option value="NORMAL">NORMAL PRIORITY</option><option value="HIGH">HIGH PRIORITY</option><option value="LOW">LOW PRIORITY</option></select>
-    <button class="btn primary" onclick="addMission()">＋ ミッション登録</button>
-  </div>
-  <div class="section-label">/// MISSION PROGRESS <span id="missionProgress">0%</span></div>
-  <div class="progress"><span id="missionBar" style="width:0%"></span></div>
-  <div id="missionList" class="list"></div>
-</section>
-
-<section class="screen" id="analysis">
-  <button class="back" onclick="goBack()">← BACK</button>
-  <div class="page-head"><h2>ANALYSIS</h2><p>数値や日々の変化を記録してグラフ化</p></div>
-  <div class="stack">
-    <input class="field" id="recordName" placeholder="記録名（例：体重・運動時間）">
-    <input class="field" id="recordValue" type="number" step="any" placeholder="数値">
-    <button class="btn primary" onclick="addRecord()">＋ 記録する</button>
-  </div>
-  <div class="chart-panel"><div class="panel-head"><strong>PERSONAL DATA GRAPH</strong><small>NUMERIC LOG</small></div><svg class="record-chart" id="recordChart" viewBox="0 0 320 170" preserveAspectRatio="none"></svg></div>
-  <div class="section-label">/// DATA LOG</div><div id="recordList" class="list"></div>
-</section>
-
-<section class="screen" id="aicore">
-  <button class="back" onclick="goBack()">← BACK</button>
-  <div class="page-head"><h2>AI CORE</h2><p>AIへの指示文・プロンプトを保管</p></div>
-  <div class="stack">
-    <input class="field" id="promptTitle" placeholder="プロンプト名">
-    <textarea id="promptBody" placeholder="AIへの指示文を入力..."></textarea>
-    <button class="btn primary" onclick="addPrompt()">＋ 保存する</button>
-  </div>
-  <div class="section-label">/// PROMPT LIBRARY</div><div id="promptList" class="list"></div>
-</section>
-
-<section class="screen" id="scanner">
-  <button class="back" onclick="goBack()">← BACK</button>
-  <div class="page-head"><h2>SCANNER</h2><p>外部ネットワーク検索端末</p></div>
-  <form class="toolbar" onsubmit="webSearch(event)">
-    <input class="field" id="webQuery" placeholder="検索キーワード...">
-    <button class="btn primary">検索</button>
-  </form>
-  <div class="panel">
-    <div class="panel-head"><strong>SEARCH ENGINE</strong><small>WEB ACCESS</small></div>
-    <p style="font-size:10px;color:var(--muted);line-height:1.7">検索するとブラウザで検索結果を開きます。</p>
-    <button class="btn" onclick="quickSearch('Google')">GOOGLE</button>
-    <button class="btn" onclick="quickSearch('Bing')">BING</button>
-  </div>
-  <div class="section-label">/// BOOKMARKS</div>
-  <div class="stack">
-    <input class="field" id="bookmarkName" placeholder="サイト名">
-    <input class="field" id="bookmarkUrl" placeholder="URL (https://...)">
-    <button class="btn primary" onclick="addBookmark()">＋ URLを保存</button>
-  </div>
-  <div id="bookmarkList" class="list"></div>
-</section>
-
-<section class="screen" id="archive">
-  <button class="back" onclick="goBack()">← BACK</button>
-  <div class="page-head"><h2>ARCHIVE</h2><p>保存データのバックアップと復元</p></div>
-  <div class="panel">
-    <div class="panel-head"><strong>DATA MANAGEMENT</strong><small>LOCAL STORAGE</small></div>
-    <p style="font-size:10px;color:var(--muted);line-height:1.8">データはこのブラウザ内に保存されます。定期的にバックアップを保存してください。</p>
-    <div class="stack">
-      <button class="btn primary" onclick="exportData()">↓ BACKUP EXPORT</button>
-      <label class="btn" style="text-align:center">↑ BACKUP IMPORT<input type="file" accept="application/json,.json" hidden onchange="importData(event)"></label>
+  <div class="overview-panel">
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="section-label" id="calSelectedLabel">2026-12-08</div>
+    <div class="quick-note">
+      <textarea id="calMemo" placeholder="Private memo" spellcheck="false" class="dummy-mode"></textarea>
+      <div class="memo-privacy-actions"><button class="reveal" id="holdRevealBtnCal" type="button"><span data-i18n="pressHold">PRESS &amp; HOLD<br>SHOW REAL MEMO</span></button><button id="calModeBtn" type="button"><span data-i18n="switchReal">SWITCH TO<br>REAL MEMO MODE</span></button></div>
+      <div class="quick-note-foot"><small id="calMemoTime" data-i18n="autoSave">この端末に自動保存</small></div>
     </div>
   </div>
-</section>
+  <footer>PERSONAL INTELLIGENCE SYSTEM // LOCAL MODE</footer>
+</main>
 </div>
-</div>
+
+<div class="toast" id="toast"><span id="toastText"></span><button id="toastUndo" type="button">UNDO</button></div>
 
 <div class="system-dialog-backdrop" id="systemDialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
   <div class="system-dialog">
     <div class="dialog-top"><div class="dialog-mark">!</div><strong id="dialogTitle">SYSTEM CONFIRMATION</strong></div>
     <p class="dialog-message" id="dialogMessage">この操作を実行しますか？</p>
     <div class="dialog-actions">
-      <button class="dialog-cancel" onclick="closeSystemDialog(false)">CANCEL</button>
-      <button class="dialog-confirm" onclick="closeSystemDialog(true)">CONFIRM</button>
+      <button class="dialog-cancel" id="dialogCancel">CANCEL</button>
+      <button class="dialog-confirm" id="dialogConfirm">CONFIRM</button>
     </div>
   </div>
 </div>
 
+<div class="system-dialog-backdrop" id="renameDialog" role="dialog" aria-modal="true">
+  <div class="system-dialog">
+    <div class="dialog-top"><div class="dialog-mark" style="border-color:rgba(72,220,255,.5);color:var(--cyan)">✎</div><strong id="renameTitle">RENAME TAB</strong></div>
+    <input class="dialog-input" id="renameInput" maxlength="30">
+    <div class="dialog-actions">
+      <button class="dialog-cancel" id="renameCancel">CANCEL</button>
+      <button class="dialog-confirm green" id="renameSave">SAVE</button>
+    </div>
+  </div>
+</div>
+
+<div class="system-dialog-backdrop" id="tabMenuDialog" role="dialog" aria-modal="true">
+  <div class="system-dialog">
+    <div class="dialog-top"><div class="dialog-mark" style="border-color:rgba(72,220,255,.5);color:var(--cyan)">≡</div><strong id="tabMenuTitle">TAB</strong></div>
+    <div class="menu-list">
+      <button id="tabRenameBtn" type="button">✎ <span data-i18n="renameTab">タブの名前を変更</span></button>
+      <button id="tabDeleteBtn" class="danger" type="button">🗑 <span data-i18n="deleteTab">タブを削除</span></button>
+      <button id="tabMenuCancel" type="button">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<div class="system-dialog-backdrop" id="trashDialog" role="dialog" aria-modal="true">
+  <div class="system-dialog">
+    <div class="dialog-top"><div class="dialog-mark" style="border-color:rgba(72,220,255,.5);color:var(--cyan)">🗑</div><strong data-i18n="trash">ゴミ箱</strong></div>
+    <div class="trash-list" id="trashList"></div>
+    <div class="dialog-actions"><button class="dialog-cancel" id="trashClose" style="flex:1">CLOSE</button></div>
+  </div>
+</div>
+
 <script>
-const KEYS={
-  memos:"mellow_notes",
-  missions:"pis_missions",
-  records:"pis_records",
-  prompts:"pis_prompts",
-  bookmarks:"pis_bookmarks"
-};
-const QUICK_MEMO_KEY="pis_quick_memo";
-try{localStorage.removeItem("pis_clipboard_items")}catch(e){}
-
-function load(k){
-  try{const x=JSON.parse(localStorage.getItem(k));return Array.isArray(x)?x:[]}
-  catch(e){return []}
-}
-function save(k,x){localStorage.setItem(k,JSON.stringify(x))}
-let memos=load(KEYS.memos);
-let missions=load(KEYS.missions);
-let records=load(KEYS.records);
-let prompts=load(KEYS.prompts);
-let bookmarks=load(KEYS.bookmarks);
-
-let editingMemo=null;
-let historyStack=["home"];
-let currentScreen="home";
-let touchStartX=0,touchStartY=0;
-let dialogResolver=null;
 const $=id=>document.getElementById(id);
+const MEMOS_KEY="pis_memos_v2";
+const DATE_MEMOS_KEY="pis_date_memos_v2";
+const TRASH_KEY="pis_trash_v2";
+const UI_LANG_KEY="pis_ui_lang";
+const DUMMY_LANG_KEY="pis_dummy_lang";
+const LANGS=[
+  {code:"ja",name:"日本語"},{code:"en",name:"English"},{code:"zh",name:"中文"},
+  {code:"ko",name:"한국어"},{code:"es",name:"Español"},{code:"fr",name:"Français"},
+  {code:"de",name:"Deutsch"},{code:"pt",name:"Português"},{code:"ru",name:"Русский"},
+  {code:"ar",name:"العربية"}
+];
+const langName=c=>(LANGS.find(l=>l.code===c)||LANGS[0]).name;
+const I18N={
+  ja:{online:"ONLINE",currentDate:"CURRENT DATE",pressHold:"長押しで<br>本文を表示",switchReal:"切替<br>本文モード",switchDummy:"切替<br>ダミーモード",autoSave:"この端末に自動保存",showingReal:"実際のメモを表示中",showingDummy:"ダミー文を表示中",back:"← 戻る",renameTab:"タブの名前を変更",deleteTab:"タブを削除",trash:"ゴミ箱",restore:"復元",deleteForever:"完全削除",emptyTrash:"ゴミ箱は空です",cleared:"内容を消去しました",undo:"元に戻す",renameTitle:"タブの名前を変更",save:"保存",cancel:"キャンセル",confirm:"確認",calendarMemo:"日付メモ",deletedTab:"タブをゴミ箱に移動しました"},
+  en:{online:"ONLINE",currentDate:"CURRENT DATE",pressHold:"PRESS & HOLD<br>SHOW REAL MEMO",switchReal:"SWITCH TO<br>REAL MEMO MODE",switchDummy:"SWITCH TO<br>DUMMY MODE",autoSave:"Auto-saved on this device",showingReal:"Showing real memo",showingDummy:"Showing dummy text",back:"← BACK",renameTab:"Rename tab",deleteTab:"Delete tab",trash:"Trash",restore:"Restore",deleteForever:"Delete forever",emptyTrash:"Trash is empty",cleared:"Content cleared",undo:"UNDO",renameTitle:"RENAME TAB",save:"SAVE",cancel:"CANCEL",confirm:"CONFIRM",calendarMemo:"Date memo",deletedTab:"Tab moved to trash"},
+  zh:{online:"在线",currentDate:"当前日期",pressHold:"长按<br>显示真实备忘",switchReal:"切换到<br>真实备忘模式",switchDummy:"切换到<br>虚拟模式",autoSave:"已自动保存在此设备",showingReal:"正在显示真实备忘",showingDummy:"正在显示虚拟文本",back:"← 返回",renameTab:"重命名标签",deleteTab:"删除标签",trash:"回收站",restore:"恢复",deleteForever:"永久删除",emptyTrash:"回收站为空",cleared:"内容已清除",undo:"撤销",renameTitle:"重命名标签",save:"保存",cancel:"取消",confirm:"确认",calendarMemo:"日期备忘",deletedTab:"标签已移入回收站"},
+  ko:{online:"온라인",currentDate:"현재 날짜",pressHold:"길게 눌러<br>실제 메모 표시",switchReal:"전환<br>실제 메모 모드",switchDummy:"전환<br>더미 모드",autoSave:"이 기기에 자동 저장됨",showingReal:"실제 메모 표시 중",showingDummy:"더미 문장 표시 중",back:"← 뒤로",renameTab:"탭 이름 변경",deleteTab:"탭 삭제",trash:"휴지통",restore:"복원",deleteForever:"완전 삭제",emptyTrash:"휴지통이 비어 있습니다",cleared:"내용을 지웠습니다",undo:"실행 취소",renameTitle:"탭 이름 변경",save:"저장",cancel:"취소",confirm:"확인",calendarMemo:"날짜 메모",deletedTab:"탭을 휴지통으로 이동했습니다"},
+  es:{online:"EN LÍNEA",currentDate:"FECHA ACTUAL",pressHold:"MANTÉN PULSADO<br>PARA VER LA NOTA REAL",switchReal:"CAMBIAR A<br>MODO DE NOTA REAL",switchDummy:"CAMBIAR A<br>MODO FICTICIO",autoSave:"Guardado automático en este dispositivo",showingReal:"Mostrando la nota real",showingDummy:"Mostrando texto ficticio",back:"← ATRÁS",renameTab:"Cambiar nombre de la pestaña",deleteTab:"Eliminar pestaña",trash:"Papelera",restore:"Restaurar",deleteForever:"Eliminar para siempre",emptyTrash:"La papelera está vacía",cleared:"Contenido borrado",undo:"DESHACER",renameTitle:"CAMBIAR NOMBRE DE PESTAÑA",save:"GUARDAR",cancel:"CANCELAR",confirm:"CONFIRMAR",calendarMemo:"Nota de fecha",deletedTab:"Pestaña movida a la papelera"},
+  fr:{online:"EN LIGNE",currentDate:"DATE ACTUELLE",pressHold:"MAINTENEZ<br>POUR VOIR LA VRAIE NOTE",switchReal:"PASSER EN<br>MODE VRAIE NOTE",switchDummy:"PASSER EN<br>MODE FICTIF",autoSave:"Enregistré automatiquement sur cet appareil",showingReal:"Affichage de la vraie note",showingDummy:"Affichage du texte fictif",back:"← RETOUR",renameTab:"Renommer l’onglet",deleteTab:"Supprimer l’onglet",trash:"Corbeille",restore:"Restaurer",deleteForever:"Supprimer définitivement",emptyTrash:"La corbeille est vide",cleared:"Contenu effacé",undo:"ANNULER",renameTitle:"RENOMMER L’ONGLET",save:"ENREGISTRER",cancel:"ANNULER",confirm:"CONFIRMER",calendarMemo:"Note de date",deletedTab:"Onglet déplacé dans la corbeille"},
+  de:{online:"ONLINE",currentDate:"AKTUELLES DATUM",pressHold:"GEDRÜCKT HALTEN<br>FÜR DIE ECHTE NOTIZ",switchReal:"WECHSELN ZUM<br>ECHTEN NOTIZMODUS",switchDummy:"WECHSELN ZUM<br>DUMMY-MODUS",autoSave:"Automatisch auf diesem Gerät gespeichert",showingReal:"Echte Notiz wird angezeigt",showingDummy:"Dummy-Text wird angezeigt",back:"← ZURÜCK",renameTab:"Tab umbenennen",deleteTab:"Tab löschen",trash:"Papierkorb",restore:"Wiederherstellen",deleteForever:"Endgültig löschen",emptyTrash:"Papierkorb ist leer",cleared:"Inhalt gelöscht",undo:"RÜCKGÄNGIG",renameTitle:"TAB UMBENENNEN",save:"SPEICHERN",cancel:"ABBRECHEN",confirm:"BESTÄTIGEN",calendarMemo:"Datumsnotiz",deletedTab:"Tab in den Papierkorb verschoben"},
+  pt:{online:"ONLINE",currentDate:"DATA ATUAL",pressHold:"SEGURE<br>PARA VER A NOTA REAL",switchReal:"MUDAR PARA<br>MODO DE NOTA REAL",switchDummy:"MUDAR PARA<br>MODO FICTÍCIO",autoSave:"Salvo automaticamente neste dispositivo",showingReal:"Mostrando a nota real",showingDummy:"Mostrando texto fictício",back:"← VOLTAR",renameTab:"Renomear aba",deleteTab:"Excluir aba",trash:"Lixeira",restore:"Restaurar",deleteForever:"Excluir para sempre",emptyTrash:"A lixeira está vazia",cleared:"Conteúdo apagado",undo:"DESFAZER",renameTitle:"RENOMEAR ABA",save:"SALVAR",cancel:"CANCELAR",confirm:"CONFIRMAR",calendarMemo:"Nota da data",deletedTab:"Aba movida para a lixeira"},
+  ru:{online:"В СЕТИ",currentDate:"ТЕКУЩАЯ ДАТА",pressHold:"УДЕРЖИВАЙТЕ,<br>ЧТОБЫ ПОКАЗАТЬ ЗАМЕТКУ",switchReal:"ПЕРЕЙТИ В<br>РЕЖИМ ЗАМЕТКИ",switchDummy:"ПЕРЕЙТИ В<br>РЕЖИМ-ПУСТЫШКУ",autoSave:"Автосохранение на этом устройстве",showingReal:"Показана настоящая заметка",showingDummy:"Показан фиктивный текст",back:"← НАЗАД",renameTab:"Переименовать вкладку",deleteTab:"Удалить вкладку",trash:"Корзина",restore:"Восстановить",deleteForever:"Удалить навсегда",emptyTrash:"Корзина пуста",cleared:"Содержимое очищено",undo:"ОТМЕНИТЬ",renameTitle:"ПЕРЕИМЕНОВАТЬ ВКЛАДКУ",save:"СОХРАНИТЬ",cancel:"ОТМЕНА",confirm:"ПОДТВЕРДИТЬ",calendarMemo:"Заметка на дату",deletedTab:"Вкладка перемещена в корзину"},
+  ar:{online:"متصل",currentDate:"التاريخ الحالي",pressHold:"اضغط مطولاً<br>لعرض المذكرة الحقيقية",switchReal:"التبديل إلى<br>وضع المذكرة الحقيقية",switchDummy:"التبديل إلى<br>الوضع الوهمي",autoSave:"حفظ تلقائي على هذا الجهاز",showingReal:"يتم عرض المذكرة الحقيقية",showingDummy:"يتم عرض النص الوهمي",back:"← رجوع",renameTab:"إعادة تسمية التبويب",deleteTab:"حذف التبويب",trash:"سلة المهملات",restore:"استعادة",deleteForever:"حذف نهائي",emptyTrash:"سلة المهملات فارغة",cleared:"تم مسح المحتوى",undo:"تراجع",renameTitle:"إعادة تسمية التبويب",save:"حفظ",cancel:"إلغاء",confirm:"تأكيد",calendarMemo:"مذكرة التاريخ",deletedTab:"تم نقل التبويب إلى سلة المهملات"}
+};
+const DUMMY={
+  en:"/// SYSTEM STATUS REPORT\n\nAll systems are operating within normal parameters.\nRoutine diagnostics have been completed successfully.\n\nNETWORK STATUS:\nSecure connection established.\nNo critical alerts detected.\n\nNEXT SCHEDULED REVIEW:\nPending routine maintenance.\n\nACCESS LEVEL: STANDARD",
+  ja:"/// システム状態レポート\n\nすべてのシステムは正常範囲内で動作しています。\n定期診断は正常に完了しました。\n\nネットワーク状態:\n安全な接続が確立されました。\n重大な警告は検出されていません。\n\n次回定期点検:\n定期メンテナンス待ち。\n\nアクセスレベル: 標準",
+  zh:"/// 系统状态报告\n\n所有系统均在正常参数范围内运行。\n例行诊断已顺利完成。\n\n网络状态:\n已建立安全连接。\n未检测到严重警报。\n\n下次定期检查:\n等待例行维护。\n\n访问级别: 标准",
+  ko:"/// 시스템 상태 보고서\n\n모든 시스템이 정상 범위 내에서 작동하고 있습니다.\n정기 진단이 성공적으로 완료되었습니다.\n\n네트워크 상태:\n보안 연결이 설정되었습니다.\n심각한 경고가 감지되지 않았습니다.\n\n다음 정기 점검:\n정기 유지보수 대기 중.\n\n액세스 수준: 표준",
+  es:"/// INFORME DE ESTADO DEL SISTEMA\n\nTodos los sistemas funcionan dentro de los parámetros normales.\nLos diagnósticos de rutina se completaron correctamente.\n\nESTADO DE RED:\nConexión segura establecida.\nNo se detectaron alertas críticas.\n\nPRÓXIMA REVISIÓN PROGRAMADA:\nMantenimiento rutinario pendiente.\n\nNIVEL DE ACCESO: ESTÁNDAR",
+  fr:"/// RAPPORT D’ÉTAT DU SYSTÈME\n\nTous les systèmes fonctionnent dans les paramètres normaux.\nLes diagnostics de routine sont terminés.\n\nÉTAT DU RÉSEAU :\nConnexion sécurisée établie.\nAucune alerte critique détectée.\n\nPROCHAINE VÉRIFICATION PRÉVUE :\nMaintenance de routine en attente.\n\nNIVEAU D’ACCÈS : STANDARD",
+  de:"/// SYSTEMSTATUSBERICHT\n\nAlle Systeme arbeiten innerhalb der normalen Parameter.\nDie Routinediagnose wurde erfolgreich abgeschlossen.\n\nNETZWERKSTATUS:\nSichere Verbindung hergestellt.\nKeine kritischen Warnungen erkannt.\n\nNÄCHSTE GEPLANTE PRÜFUNG:\nRoutinewartung ausstehend.\n\nZUGRIFFSEBENE: STANDARD",
+  pt:"/// RELATÓRIO DE ESTADO DO SISTEMA\n\nTodos os sistemas operam dentro dos parâmetros normais.\nOs diagnósticos de rotina foram concluídos com sucesso.\n\nSTATUS DA REDE:\nConexão segura estabelecida.\nNenhum alerta crítico detectado.\n\nPRÓXIMA REVISÃO AGENDADA:\nManutenção de rotina pendente.\n\nNÍVEL DE ACESSO: PADRÃO",
+  ru:"/// ОТЧЁТ О СОСТОЯНИИ СИСТЕМЫ\n\nВсе системы работают в пределах нормы.\nПлановая диагностика успешно завершена.\n\nСОСТОЯНИЕ СЕТИ:\nБезопасное соединение установлено.\nКритических предупреждений не обнаружено.\n\nСЛЕДУЮЩАЯ ПЛАНОВАЯ ПРОВЕРКА:\nОжидается плановое обслуживание.\n\nУРОВЕНЬ ДОСТУПА: СТАНДАРТНЫЙ",
+  ar:"/// تقرير حالة النظام\n\nجميع الأنظمة تعمل ضمن المعايير الطبيعية.\nاكتملت التشخيصات الروتينية بنجاح.\n\nحالة الشبكة:\nتم إنشاء اتصال آمن.\nلم يتم اكتشاف تنبيهات حرجة.\n\nالمراجعة المجدولة التالية:\nصيانة روتينية قيد الانتظار.\n\nمستوى الوصول: قياسي"
+};
+const t=k=>(I18N[uiLang]&&I18N[uiLang][k])||I18N.en[k]||k;
+const dummyText=()=>DUMMY[dummyLang]||DUMMY.en;
+let uiLang="ja", dummyLang="en";
+try{uiLang=localStorage.getItem(UI_LANG_KEY)||"ja"}catch(e){}
+try{dummyLang=localStorage.getItem(DUMMY_LANG_KEY)||"en"}catch(e){}
+if(!LANGS.some(l=>l.code===uiLang))uiLang="ja";
+if(!LANGS.some(l=>l.code===dummyLang))dummyLang="en";
 
-function esc(s){
-  return String(s??"").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
+function loadMemos(){
+  try{
+    const x=JSON.parse(localStorage.getItem(MEMOS_KEY));
+    if(Array.isArray(x)&&x.length) return x.filter(m=>m&&typeof m.id!=="undefined");
+  }catch(e){}
+  const legacy=localStorage.getItem("pis_quick_memo")||localStorage.getItem("pis_simple_memo")||"";
+  return [{id:Date.now(),title:"MEMO 01",body:legacy}];
 }
-function dateText(d){
-  return new Date(d||Date.now()).toLocaleString("ja-JP",{
-    month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"
+function saveMemos(){try{localStorage.setItem(MEMOS_KEY,JSON.stringify(memos))}catch(e){}}
+function loadDateMemos(){try{return JSON.parse(localStorage.getItem(DATE_MEMOS_KEY))||{}}catch(e){return{}}}
+function saveDateMemos(){try{localStorage.setItem(DATE_MEMOS_KEY,JSON.stringify(dateMemos))}catch(e){}}
+function loadTrash(){
+  let x=[];try{x=JSON.parse(localStorage.getItem(TRASH_KEY))||[]}catch(e){}
+  const now=Date.now(), kept=x.filter(m=>now-(m.deletedAt||now)<30*24*60*60*1000);
+  if(kept.length!==x.length){try{localStorage.setItem(TRASH_KEY,JSON.stringify(kept))}catch(e){}}
+  return kept;
+}
+function saveTrash(){try{localStorage.setItem(TRASH_KEY,JSON.stringify(trash))}catch(e){}}
+let memos=loadMemos();
+let dateMemos=loadDateMemos();
+let trash=loadTrash();
+let activeId=memos[0].id;
+let realMode=false, reveal=false, calReal=false, calReveal=false;
+let calYear=new Date().getFullYear(), calMonth=new Date().getMonth();
+let selectedDate=(function(){const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")})();
+let menuTabId=null, toastTimer=null;
+
+function activeMemo(){return memos.find(m=>String(m.id)===String(activeId))||memos[0]}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function applyI18n(){
+  document.documentElement.lang=uiLang;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");el.innerHTML=t(k)});
+  $("uiLangBtn").textContent="LANG: "+langName(uiLang);
+  $("dummyLangBtn").textContent="DUMMY: "+langName(dummyLang);
+  $("renameTitle").textContent=t("renameTitle");
+  $("renameSave").textContent=t("save");
+  $("renameCancel").textContent=t("cancel");
+  $("dialogCancel").textContent=t("cancel");
+  $("toastUndo").textContent=t("undo");
+  $("trashClose").textContent="CLOSE";
+}
+function renderTabs(){
+  const trashSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+  $("memoTabs").innerHTML=memos.map(m=>`<button type="button" class="memo-tab${String(m.id)===String(activeId)?" active":""}" data-id="${m.id}">${escapeHtml(m.title||"MEMO")}</button>`).join("")
+    +`<button type="button" class="memo-tab-add" id="addMemoBtn">＋</button>`
+    +`<button type="button" class="trash-btn" id="trashBtn" aria-label="Trash">${trashSvg}${trash.length?`<span class="trash-badge">${trash.length}</span>`:""}</button>`;
+  document.querySelectorAll(".memo-tab").forEach(b=>{
+    b.addEventListener("click",()=>{if(b.dataset.longPressed){delete b.dataset.longPressed;return}activeId=Number(b.dataset.id)||b.dataset.id;realMode=false;reveal=false;renderAll()});
+    let lp=null;
+    b.addEventListener("pointerdown",()=>{lp=setTimeout(()=>{b.dataset.longPressed="1";menuTabId=b.dataset.id;openTabMenu()},550)});
+    ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(lp)));
+    b.addEventListener("contextmenu",e=>{e.preventDefault();menuTabId=b.dataset.id;openTabMenu()});
   });
+  $("addMemoBtn").addEventListener("click",addMemo);
+  $("trashBtn").addEventListener("click",openTrash);
 }
+function renderMemo(){
+  const m=activeMemo(), show=realMode||reveal, area=$("quickMemo");
+  area.classList.toggle("dummy-mode",!show);
+  area.value=show?m.body:dummyText();
+  area.readOnly=!show;
+  $("memoModeBtn").querySelector("span").innerHTML=realMode?t("switchDummy"):t("switchReal");
+  $("quickMemoTime").textContent=show?t("showingReal"):t("showingDummy");
+}
+function renderAll(){applyI18n();renderTabs();renderMemo();renderCalendar();renderDateMemo()}
+function saveCurrent(){
+  const m=activeMemo(); if(!m) return;
+  m.body=$("quickMemo").value;
+  saveMemos();
+  $("quickMemoTime").textContent=new Date().toLocaleTimeString(uiLang==="ja"?"ja-JP":"en-US",{hour:"2-digit",minute:"2-digit"});
+}
+function addMemo(){
+  const n=memos.length+1;
+  const m={id:Date.now(),title:"MEMO "+String(n).padStart(2,"0"),body:""};
+  memos.push(m); activeId=m.id; realMode=true; reveal=false; saveMemos(); renderAll();
+  $("quickMemo").focus();
+}
+function openTabMenu(){
+  const m=memos.find(x=>String(x.id)===String(menuTabId))||activeMemo();
+  $("tabMenuTitle").textContent=m.title||"MEMO";
+  $("tabMenuDialog").classList.add("open");
+}
+function openRename(){
+  const m=memos.find(x=>String(x.id)===String(menuTabId))||activeMemo();
+  $("renameInput").value=m.title||"";
+  $("renameDialog").classList.add("open");
+  setTimeout(()=>$("renameInput").focus(),50);
+}
+async function deleteTab(){
+  const m=memos.find(x=>String(x.id)===String(menuTabId))||activeMemo();
+  const ok=await systemConfirm("「"+(m.title||"MEMO")+"」を削除します。ゴミ箱に移動します。",t("deleteTab"));
+  if(!ok) return;
+  trash.push({...m,deletedAt:Date.now()}); saveTrash();
+  memos=memos.filter(x=>String(x.id)!==String(m.id));
+  if(!memos.length) memos=[{id:Date.now(),title:"MEMO 01",body:""}];
+  activeId=memos[0].id; realMode=false; reveal=false; saveMemos(); renderAll();
+  showToast(t("deletedTab"));
+}
+function openTrash(){
+  const list=$("trashList");
+  if(!trash.length){list.innerHTML=`<p style="color:#a9dff2;font-size:12px;margin:4px 0">${escapeHtml(t("emptyTrash"))}</p>`}
+  else{
+    list.innerHTML=trash.map((m,i)=>`<div class="trash-item"><span>${escapeHtml(m.title||"MEMO")}</span><button type="button" data-restore="${i}">${escapeHtml(t("restore"))}</button><button type="button" class="danger" data-purge="${i}">${escapeHtml(t("deleteForever"))}</button></div>`).join("");
+    list.querySelectorAll("[data-restore]").forEach(b=>b.addEventListener("click",()=>{
+      const m=trash.splice(Number(b.dataset.restore),1)[0]; saveTrash();
+      memos.push({id:m.id,title:m.title,body:m.body}); saveMemos(); renderAll(); openTrash();
+    }));
+    list.querySelectorAll("[data-purge]").forEach(b=>b.addEventListener("click",async()=>{
+      const ok=await systemConfirm(t("deleteForever")+"?",t("deleteForever"));
+      if(!ok) return;
+      trash.splice(Number(b.dataset.purge),1); saveTrash(); renderAll(); openTrash();
+    }));
+  }
+  $("trashDialog").classList.add("open");
+}
+function showToast(msg){
+  $("toastText").textContent=msg;
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>$("toast").classList.remove("show"),10000);
+}
+$("clearMemoBtn").addEventListener("click",()=>{
+  const m=activeMemo(); if(!m||!m.body) return;
+  const prev=m.body; m.body=""; realMode=false; reveal=false; saveMemos(); renderAll();
+  showToast(t("cleared"));
+  $("toastUndo").onclick=()=>{
+    m.body=prev; saveMemos(); renderAll();
+    $("toast").classList.remove("show");
+  };
+});
+$("memoModeBtn").addEventListener("click",()=>{realMode=!realMode;reveal=false;renderMemo()});
+$("holdRevealBtn").addEventListener("pointerdown",e=>{e.preventDefault();reveal=true;renderMemo()});
+["pointerup","pointerleave","pointercancel"].forEach(ev=>$("holdRevealBtn").addEventListener(ev,()=>{if(reveal){reveal=false;renderMemo()}}));
+$("quickMemo").addEventListener("input",()=>{
+  if(realMode){clearTimeout(window.memoTimer);window.memoTimer=setTimeout(saveCurrent,250)}
+});
+$("tabRenameBtn").addEventListener("click",()=>{$("tabMenuDialog").classList.remove("open");openRename()});
+$("tabDeleteBtn").addEventListener("click",()=>{$("tabMenuDialog").classList.remove("open");deleteTab()});
+$("tabMenuCancel").addEventListener("click",()=>$("tabMenuDialog").classList.remove("open"));
+$("renameCancel").addEventListener("click",()=>$("renameDialog").classList.remove("open"));
+$("renameSave").addEventListener("click",()=>{
+  const m=memos.find(x=>String(x.id)===String(menuTabId))||activeMemo();
+  const v=$("renameInput").value.trim(); if(v){m.title=v;saveMemos()}
+  $("renameDialog").classList.remove("open"); renderAll();
+});
+$("trashClose").addEventListener("click",()=>$("trashDialog").classList.remove("open"));
+
+/* LANGUAGE MENUS */
+let langMenuTarget=null;
+function openLangMenu(btn,target){
+  langMenuTarget=target;
+  const menu=$("langMenu");
+  menu.innerHTML=LANGS.map(l=>`<button type="button" data-code="${l.code}" class="${(target==="ui"?uiLang:dummyLang)===l.code?"active":""}">${escapeHtml(l.name)}</button>`).join("");
+  const r=btn.getBoundingClientRect();
+  menu.style.top=(r.bottom+6+window.scrollY)+"px";
+  menu.style.right=Math.max(8,window.innerWidth-r.right)+"px";
+  menu.classList.add("open");
+  menu.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    const code=b.dataset.code;
+    if(langMenuTarget==="ui"){uiLang=code;try{localStorage.setItem(UI_LANG_KEY,code)}catch(e){}}
+    else{dummyLang=code;try{localStorage.setItem(DUMMY_LANG_KEY,code)}catch(e){}}
+    menu.classList.remove("open"); renderAll();
+  }));
+}
+$("uiLangBtn").addEventListener("click",e=>{e.stopPropagation();openLangMenu($("uiLangBtn"),"ui")});
+$("dummyLangBtn").addEventListener("click",e=>{e.stopPropagation();openLangMenu($("dummyLangBtn"),"dummy")});
+document.addEventListener("click",e=>{if(!$("langMenu").contains(e.target))$("langMenu").classList.remove("open")});
+
+/* CALENDAR */
+function dateKey(y,m,d){return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+function renderCalendar(){
+  const first=new Date(calYear,calMonth,1), days=new Date(calYear,calMonth+1,0).getDate();
+  const startDow=first.getDay(), prevDays=new Date(calYear,calMonth,0).getDate();
+  $("calTitle").textContent=calYear+"."+String(calMonth+1).padStart(2,"0");
+  const dows=["日","月","火","水","木","金","土"];
+  let html=dows.map(d=>`<div class="cal-dow">${d}</div>`).join("");
+  const today=new Date();
+  for(let i=0;i<42;i++){
+    let y=calYear,mo=calMonth,d,other=false;
+    if(i<startDow){d=prevDays-startDow+1+i;mo--;other=true;if(mo<0){mo=11;y--}}
+    else if(i>=startDow+days){d=i-(startDow+days)+1;mo++;other=true;if(mo>11){mo=0;y++}}
+    else d=i-startDow+1;
+    const key=dateKey(y,mo,d);
+    const isToday=y===today.getFullYear()&&mo===today.getMonth()&&d===today.getDate();
+    const has=dateMemos[key]&&dateMemos[key].trim();
+    html+=`<button type="button" class="cal-day${other?" other":""}${isToday?" today":""}${key===selectedDate?" selected":""}" data-date="${key}">${d}${has?'<span class="dot"></span>':""}</button>`;
+  }
+  $("calGrid").innerHTML=html;
+  $("calGrid").querySelectorAll(".cal-day").forEach(b=>b.addEventListener("click",()=>{
+    selectedDate=b.dataset.date;
+    const dt=new Date(selectedDate+"T12:00:00");
+    calYear=dt.getFullYear(); calMonth=dt.getMonth();
+    calReal=false; calReveal=false; renderCalendar(); renderDateMemo();
+  }));
+}
+function renderDateMemo(){
+  $("calSelectedLabel").textContent=selectedDate+" — "+t("calendarMemo");
+  const show=calReal||calReveal, area=$("calMemo");
+  area.classList.toggle("dummy-mode",!show);
+  area.value=show?(dateMemos[selectedDate]||""):dummyText();
+  area.readOnly=!show;
+  $("calModeBtn").querySelector("span").innerHTML=calReal?t("switchDummy"):t("switchReal");
+  $("calMemoTime").textContent=show?t("showingReal"):t("showingDummy");
+}
+$("datePanel").addEventListener("click",()=>{
+  $("home").classList.add("hidden"); $("calendarView").classList.remove("hidden");
+  const now=new Date(); calYear=now.getFullYear(); calMonth=now.getMonth();
+  selectedDate=dateKey(now.getFullYear(),now.getMonth(),now.getDate());
+  calReal=false; calReveal=false; renderCalendar(); renderDateMemo();
+});
+$("backHomeBtn").addEventListener("click",()=>{
+  $("calendarView").classList.add("hidden"); $("home").classList.remove("hidden"); renderAll();
+});
+$("calPrevBtn").addEventListener("click",()=>{calMonth--;if(calMonth<0){calMonth=11;calYear--}renderCalendar()});
+$("calNextBtn").addEventListener("click",()=>{calMonth++;if(calMonth>11){calMonth=0;calYear++}renderCalendar()});
+$("calModeBtn").addEventListener("click",()=>{calReal=!calReal;calReveal=false;renderDateMemo()});
+$("holdRevealBtnCal").addEventListener("pointerdown",e=>{e.preventDefault();calReveal=true;renderDateMemo()});
+["pointerup","pointerleave","pointercancel"].forEach(ev=>$("holdRevealBtnCal").addEventListener(ev,()=>{if(calReveal){calReveal=false;renderDateMemo()}}));
+$("calMemo").addEventListener("input",()=>{
+  if(calReal){clearTimeout(window.calTimer);window.calTimer=setTimeout(()=>{
+    dateMemos[selectedDate]=$("calMemo").value; saveDateMemos(); renderCalendar();
+  },250)}
+});
+
+/* AUTO RETURN TO DUMMY */
+function backToDummy(){if(realMode||reveal||calReal||calReveal){realMode=false;reveal=false;calReal=false;calReveal=false;renderMemo();renderDateMemo()}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)backToDummy()});
+window.addEventListener("pagehide",backToDummy);
+window.addEventListener("blur",backToDummy);
 
 /* CLOCK AND JAPANESE DATE */
 const weekdays=["日曜日","月曜日","火曜日","水曜日","木曜日","金曜日","土曜日"];
@@ -547,7 +599,8 @@ function updateDateTime(){
 setInterval(updateDateTime,1000);
 updateDateTime();
 
-/* HUD CONFIRMATION */
+/* DIALOG */
+let dialogResolver=null;
 function systemConfirm(message,title="SYSTEM CONFIRMATION"){
   $("dialogTitle").textContent=title;
   $("dialogMessage").textContent=message;
@@ -558,86 +611,12 @@ function closeSystemDialog(result){
   $("systemDialog").classList.remove("open");
   if(dialogResolver){dialogResolver(result);dialogResolver=null}
 }
-$("systemDialog").addEventListener("click",e=>{
-  if(e.target===$("systemDialog"))closeSystemDialog(false);
-});
+$("dialogCancel").addEventListener("click",()=>closeSystemDialog(false));
+$("dialogConfirm").addEventListener("click",()=>closeSystemDialog(true));
+$("systemDialog").addEventListener("click",e=>{if(e.target===$("systemDialog"))closeSystemDialog(false)});
 window.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&$("systemDialog").classList.contains("open"))closeSystemDialog(false);
 });
-
-/* QUICK MEMO PRIVACY MODE */
-const QUICK_DUMMY_TEXT = `/// SYSTEM STATUS REPORT
-
-All systems are operating within normal parameters.
-Routine diagnostics have been completed successfully.
-
-NETWORK STATUS:
-Secure connection established.
-No critical alerts detected.
-
-NEXT SCHEDULED REVIEW:
-Pending routine maintenance.
-
-ACCESS LEVEL: STANDARD`;
-let quickMemoRealMode=false,quickMemoReveal=false;
-function getRealQuickMemo(){return localStorage.getItem(QUICK_MEMO_KEY)||""}
-function renderQuickMemo(){
-  const area=$("quickMemo");
-  const showReal=quickMemoRealMode||quickMemoReveal;
-  area.classList.toggle("dummy-mode",!showReal);
-  area.value=showReal?getRealQuickMemo():QUICK_DUMMY_TEXT;
-  area.readOnly=!showReal;
-  $("memoModeBtn").innerHTML=quickMemoRealMode?"SWITCH TO<br>DUMMY MODE":"SWITCH TO<br>REAL MEMO MODE";
-  $("quickMemoTime").textContent=showReal?"実際のメモを表示中":"押している間だけ実際のメモを表示";
-}
-function loadQuickMemo(){renderQuickMemo()}
-function saveQuickMemo(){
-  try{
-    localStorage.setItem(QUICK_MEMO_KEY,$("quickMemo").value);
-    $("quickMemoTime").textContent="最終保存："+new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
-  }catch(e){$("quickMemoTime").textContent="保存できませんでした"}
-}
-function toggleMemoMode(){quickMemoRealMode=!quickMemoRealMode;quickMemoReveal=false;renderQuickMemo()}
-function revealQuickMemo(){quickMemoReveal=true;renderQuickMemo()}
-function concealQuickMemo(){if(quickMemoReveal){quickMemoReveal=false;renderQuickMemo()}}
-$("holdRevealBtn").addEventListener("pointerdown",e=>{e.preventDefault();revealQuickMemo()});
-["pointerup","pointerleave","pointercancel"].forEach(ev=>$("holdRevealBtn").addEventListener(ev,concealQuickMemo));
-$("quickMemo").addEventListener("input",()=>{
-  if(quickMemoRealMode){clearTimeout(window.quickMemoTimer);window.quickMemoTimer=setTimeout(saveQuickMemo,250)}
-});
-async function clearQuickMemo(){
-  if(!getRealQuickMemo())return;
-  const ok=await systemConfirm("QUICK MEMOの内容を消去します。この操作は取り消せません。","CLEAR QUICK MEMO");
-  if(!ok)return;
-  localStorage.setItem(QUICK_MEMO_KEY,"");quickMemoRealMode=false;quickMemoReveal=false;renderQuickMemo();
-}
-loadQuickMemo();
-
-/* SIMPLE MEMO — SAME PRIVACY MODE AS QUICK MEMO */
-const SIMPLE_MEMO_KEY="pis_simple_memo";
-const SIMPLE_DUMMY_TEXT=`/// PERSONAL MEMO
-
-This is a sample private memo.
-
-TODAY'S NOTES:
-・Review current tasks
-・Organize important information
-・Record ideas for later
-
-STATUS: PRIVATE`;
-let simpleMemoRealMode=false,simpleMemoReveal=false;
-function getRealSimpleMemo(){return localStorage.getItem(SIMPLE_MEMO_KEY)||""}
-function renderSimpleMemo(){const el=$("simpleMemoText"),show=simpleMemoRealMode||simpleMemoReveal;el.classList.toggle("dummy-mode",!show);el.value=show?getRealSimpleMemo():SIMPLE_DUMMY_TEXT;el.readOnly=!show;$("simpleMemoModeBtn").innerHTML=simpleMemoRealMode?"SWITCH TO<br>DUMMY MODE":"SWITCH TO<br>REAL MEMO MODE";$("simpleMemoStatus").textContent=show?"実際のメモを表示中":"押している間だけ実際のメモを表示";$("simpleMemoTime").textContent=show?"実際のメモを表示中":"この端末に自動保存"}
-function loadSimpleMemo(){renderSimpleMemo()}
-function saveSimpleMemo(){if(!simpleMemoRealMode&&!simpleMemoReveal)return;try{localStorage.setItem(SIMPLE_MEMO_KEY,$("simpleMemoText").value);$("simpleMemoTime").textContent="最終保存："+new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})}catch(e){$("simpleMemoStatus").textContent="保存できませんでした"}}
-function toggleSimpleMemoMode(){simpleMemoRealMode=!simpleMemoRealMode;simpleMemoReveal=false;renderSimpleMemo()}
-function revealSimpleMemo(){simpleMemoReveal=true;renderSimpleMemo()}
-function concealSimpleMemo(){if(simpleMemoReveal){simpleMemoReveal=false;renderSimpleMemo()}}
-$("simpleHoldRevealBtn").addEventListener("pointerdown",e=>{e.preventDefault();revealSimpleMemo()});
-["pointerup","pointerleave","pointercancel"].forEach(ev=>$("simpleHoldRevealBtn").addEventListener(ev,concealSimpleMemo));
-$("simpleMemoText").addEventListener("input",()=>{if(simpleMemoRealMode){clearTimeout(window.simpleMemoTimer);window.simpleMemoTimer=setTimeout(saveSimpleMemo,250)}});
-async function clearSimpleMemo(){if(!getRealSimpleMemo())return;if(!await systemConfirm("SIMPLE MEMOの内容を消去しますか？","CLEAR MEMO"))return;localStorage.setItem(SIMPLE_MEMO_KEY,"");simpleMemoRealMode=false;simpleMemoReveal=false;renderSimpleMemo()}
-loadSimpleMemo();
 
 /* BACKGROUND DNA */
 (function(){
@@ -671,7 +650,7 @@ loadSimpleMemo();
   frame();
 })();
 
-/* DNA BEHIND QUICK MEMO */
+/* DNA BEHIND MEMO */
 (function(){
   const p1=[],p2=[],rungs=[];
   for(let i=0;i<=38;i++){
@@ -685,271 +664,10 @@ loadSimpleMemo();
   $("memoDnaRungs").innerHTML=rungs.join("");
 })();
 
-/* NAVIGATION */
-function showScreen(id,addHistory=true){
-  if(id===currentScreen)return;
-  const old=$(currentScreen),next=$(id);
-  if(!next)return;
-  old.classList.remove("active");old.classList.add("leaving");next.classList.add("active");
-  if(addHistory)historyStack.push(id);
-  currentScreen=id;
-  setTimeout(()=>old.classList.remove("leaving"),240);
-  refresh();
-  if(id==="timematrix")renderCalendar();
-  window.scrollTo({top:0,behavior:"instant"});
-}
-function navigate(id){showScreen(id,true)}
-function goBack(){
-  if(historyStack.length>1)historyStack.pop();
-  const previous=historyStack[historyStack.length-1]||"home";
-  showScreen(previous,false);
-}
-function goHome(){historyStack=["home"];showScreen("home",false)}
-$("viewport").addEventListener("touchstart",e=>{
-  const t=e.touches[0];touchStartX=t.clientX;touchStartY=t.clientY;
-},{passive:true});
-$("viewport").addEventListener("touchend",e=>{
-  const t=e.changedTouches[0],dx=t.clientX-touchStartX,dy=t.clientY-touchStartY;
-  if(dx>85&&Math.abs(dy)<70&&currentScreen!=="home")goBack();
-},{passive:true});
-window.addEventListener("keydown",e=>{
-  if(e.key==="Escape"&&currentScreen!=="home"&&!$("systemDialog").classList.contains("open"))goBack();
-});
-
-/* DASHBOARD */
-function refresh(){
-  renderMemos();renderMissions();renderRecords();renderPrompts();renderBookmarks();
-}
-
-/* CALENDAR */
-let calendarCursor=new Date();calendarCursor.setDate(1);
-function nthWeekday(year,month,weekday,n){const first=new Date(year,month,1).getDay();return 1+((weekday-first+7)%7)+(n-1)*7}
-function japanHolidayMap(year){
-  const map=new Map(),put=(m,d,n)=>map.set(`${m}-${d}`,n);
-  put(1,1,"元日");put(2,11,"建国記念");
-  if(year>=2020)put(2,23,"天皇誕生日");else if(year<=2018)put(12,23,"天皇誕生日");
-  put(4,29,"昭和の日");put(5,3,"憲法記念日");put(5,4,"みどりの日");put(5,5,"こどもの日");
-  put(8,11,"山の日");put(11,3,"文化の日");put(11,23,"勤労感謝");
-  put(3,Math.floor(20.8431+0.242194*(year-1980)-Math.floor((year-1980)/4)),"春分の日");
-  put(9,Math.floor(23.2488+0.242194*(year-1980)-Math.floor((year-1980)/4)),"秋分の日");
-  if(year>=2000)put(1,nthWeekday(year,0,1,2),"成人の日");else put(1,15,"成人の日");
-  if(year>=2003)put(7,nthWeekday(year,6,1,3),"海の日");else put(7,20,"海の日");
-  if(year>=2003)put(9,nthWeekday(year,8,1,3),"敬老の日");else put(9,15,"敬老の日");
-  if(year>=2000)put(10,nthWeekday(year,9,1,2),"スポーツの日");else put(10,10,"体育の日");
-  if(year===2020){put(7,23,"海の日");put(7,24,"スポーツの日");map.delete("7-20");map.delete("10-12")}
-  if(year===2021){put(7,22,"海の日");put(7,23,"スポーツの日");map.delete("7-19");map.delete("10-11")}
-  if(year===2019){put(5,1,"即位の日");put(10,22,"即位礼正殿")}
-  // 国民の休日（祝日に挟まれた平日）
-  for(let date=new Date(year,0,2);date.getFullYear()===year;date.setDate(date.getDate()+1)){const key=`${date.getMonth()+1}-${date.getDate()}`,prev=new Date(date);prev.setDate(prev.getDate()-1);const next=new Date(date);next.setDate(next.getDate()+1);if(date.getDay()!==0&&date.getDay()!==6&&!map.has(key)&&map.has(`${prev.getMonth()+1}-${prev.getDate()}`)&&map.has(`${next.getMonth()+1}-${next.getDate()}`))map.set(key,"国民の休日")}
-  // 振替休日：日曜の祝日の次の平日
-  const originals=[...map.entries()];
-  for(const [key,name] of originals){const [m,d]=key.split("-").map(Number),date=new Date(year,m-1,d);if(date.getDay()===0){let next=new Date(date);do{next.setDate(next.getDate()+1)}while(map.has(`${next.getMonth()+1}-${next.getDate()}`)||next.getDay()===0||next.getDay()===6);map.set(`${next.getMonth()+1}-${next.getDate()}`,"振替休日")}}
-  return map;
-}
-function renderCalendar(){
-  const year=calendarCursor.getFullYear(),month=calendarCursor.getMonth(),grid=$("calendarGrid");
-  $("calendarMonthTitle").textContent=`${year} / ${String(month+1).padStart(2,"0")}`;if(!grid)return;
-  const labels=["日","月","火","水","木","金","土"];grid.innerHTML=labels.map((x,i)=>`<span class="weekday ${i===0?"sunday":i===6?"saturday":""}">${x}</span>`).join("");
-  const first=new Date(year,month,1).getDay(),last=new Date(year,month+1,0).getDate(),today=new Date(),holidays=japanHolidayMap(year);
-  for(let i=0;i<first;i++)grid.insertAdjacentHTML("beforeend","<span></span>");
-  for(let d=1;d<=last;d++){const date=new Date(year,month,d),holiday=holidays.get(`${month+1}-${d}`)||"",isToday=year===today.getFullYear()&&month===today.getMonth()&&d===today.getDate(),day=date.getDay();const cls=[isToday?"today":"",holiday?"holiday":"",day===0?"sunday":"",day===6?"saturday":""].filter(Boolean).join(" ");grid.insertAdjacentHTML("beforeend",`<button class="${cls}" onclick="selectCalendarDate(${year},${month},${d})"><span class="day-number">${d}</span>${holiday?`<span class="holiday-name">${holiday}</span>`:""}</button>`)}
-  $("calendarSelected").textContent=`${year}年${month+1}月`;
-}
-function changeCalendarMonth(delta){calendarCursor.setMonth(calendarCursor.getMonth()+delta);renderCalendar()}
-function goCalendarToday(){calendarCursor=new Date();calendarCursor.setDate(1);renderCalendar();selectCalendarDate(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())}
-function selectCalendarDate(y,m,d){const date=new Date(y,m,d),holiday=japanHolidayMap(y).get(`${m+1}-${d}`)||"";$("calendarSelected").textContent=date.toLocaleDateString("ja-JP",{year:"numeric",month:"long",day:"numeric",weekday:"long"})+(holiday?` · ${holiday}`:"");document.querySelectorAll("#calendarGrid button").forEach(b=>b.classList.toggle("selected",b.querySelector(".day-number")?.textContent===String(d)))}
-
-/* SHOP CALCULATOR */
-const yen=n=>Math.round(n).toLocaleString("ja-JP")+"円";
-function calculateShop(mode){
-  const raw=Number($("shopPrice").value),rate=Number($("shopTax").value)/100;
-  if(!$("shopPrice").value||!Number.isFinite(raw)||raw<0){$("shopTaxResult").textContent="有効な価格を入力してください。";return}
-  let base,tax,total;
-  if(mode==="taxin"){total=raw;base=total/(1+rate);tax=total-base}
-  else{base=raw;tax=base*rate;total=base+tax}
-  $("shopTaxResult").innerHTML=`<div class="calc-breakdown">税抜価格：${yen(base)}\n消費税：${yen(tax)}</div><div class="calc-result-large">${yen(total)}</div><div class="calc-breakdown">税込価格</div>`;
-}
-function calculateDiscount(){
-  const p=Number($("discountPrice").value),r=Number($("discountPercent").value);
-  if(!$("discountPrice").value||$("discountPercent").value===""||!Number.isFinite(p)||!Number.isFinite(r)||p<0||r<0||r>100){$("discountResult").textContent="価格と0〜100の割引率を入力してください。";return}
-  $("discountResult").innerHTML=`<div class="calc-breakdown">元の価格：${yen(p)} · ${r}% OFF</div><div class="calc-result-large">${yen(p*(1-r/100))}</div><div class="calc-breakdown">値引き額：${yen(p*r/100)}</div>`;
-}
-
-/* DATABASE */
-function newMemo(){
-  editingMemo=null;$("editorHeading").textContent="NEW DATA";$("memoBody").value="";
-  $("deleteMemoBtn").style.display="none";navigate("editor");
-}
-function editMemo(id){
-  const x=memos.find(v=>String(v.id)===String(id));if(!x)return;
-  editingMemo=id;$("editorHeading").textContent="EDIT DATA";$("memoBody").value=x.body||x.title||"";
-  $("deleteMemoBtn").style.display="block";navigate("editor");
-}
-async function saveMemo(){
-  const body=$("memoBody").value.trim();
-  if(!body){await systemConfirm("保存する内容を入力してください。","INPUT REQUIRED");return}
-  if(editingMemo!==null){
-    const x=memos.find(v=>String(v.id)===String(editingMemo));if(x){x.body=body;x.date=Date.now()}
-  }else memos.unshift({id:Date.now(),body,date:Date.now()});
-  save(KEYS.memos,memos);editingMemo=null;goBack();
-}
-async function deleteMemo(){
-  if(!await systemConfirm("選択したデータをDATABASEから削除します。この操作は取り消せません。","DELETE DATA"))return;
-  memos=memos.filter(x=>String(x.id)!==String(editingMemo));save(KEYS.memos,memos);editingMemo=null;goBack();
-}
-function renderMemos(){
-  if(!$("memoList"))return;
-  const q=($("memoSearch")?.value||"").toLowerCase();
-  const arr=memos.filter(x=>(x.body||x.title||"").toLowerCase().includes(q));
-  $("memoList").innerHTML=arr.length?arr.map(x=>
-    `<div class="entry"><div class="entry-top"><strong>${esc((x.body||x.title||"").slice(0,60))}</strong><small>${dateText(x.date)}</small></div><p>${esc(x.body||x.title||"")}</p><div class="actions"><button class="btn" onclick="editMemo('${esc(x.id)}')">開く・編集</button></div></div>`
-  ).join(""):`<div class="empty">保存データはありません</div>`;
-}
-
-/* MISSIONS */
-function addMission(){
-  const title=$("missionInput").value.trim();if(!title)return;
-  missions.unshift({id:Date.now(),title,priority:$("missionPriority").value,done:false,date:Date.now()});
-  save(KEYS.missions,missions);$("missionInput").value="";refresh();
-}
-function toggleMission(id){
-  const x=missions.find(v=>String(v.id)===String(id));if(x)x.done=!x.done;
-  save(KEYS.missions,missions);refresh();
-}
-async function removeMission(id){
-  if(!await systemConfirm("このミッションを削除しますか？","DELETE MISSION"))return;
-  missions=missions.filter(x=>String(x.id)!==String(id));save(KEYS.missions,missions);refresh();
-}
-function renderMissions(){
-  if(!$("missionList"))return;
-  const done=missions.filter(x=>x.done).length,pct=missions.length?Math.round(done/missions.length*100):0;
-  $("missionProgress").textContent=pct+"% COMPLETE";$("missionBar").style.width=pct+"%";
-  $("missionList").innerHTML=missions.length?missions.map(x=>
-    `<div class="entry"><div class="entry-top"><strong style="${x.done?"text-decoration:line-through;opacity:.5":""}">${esc(x.title)}</strong><small>${esc(x.priority)}</small></div><div class="actions"><button class="btn primary" onclick="toggleMission('${x.id}')">${x.done?"未完了に戻す":"完了にする"}</button><button class="btn danger" onclick="removeMission('${x.id}')">削除</button></div></div>`
-  ).join(""):`<div class="empty">ミッションはありません</div>`;
-}
-
-/* ANALYSIS */
-async function addRecord(){
-  const name=$("recordName").value.trim(),value=$("recordValue").value.trim();
-  if(!name||value===""){await systemConfirm("記録名と数値を入力してください。","INPUT REQUIRED");return}
-  if(!Number.isFinite(Number(value))){await systemConfirm("有効な数値を入力してください。","INVALID VALUE");return}
-  records.unshift({id:Date.now(),name,value:Number(value),date:Date.now()});
-  save(KEYS.records,records);$("recordValue").value="";refresh();
-}
-async function removeRecord(id){
-  if(!await systemConfirm("この記録を削除しますか？","DELETE RECORD"))return;
-  records=records.filter(x=>String(x.id)!==String(id));save(KEYS.records,records);refresh();
-}
-function renderRecords(){
-  if(!$("recordList"))return;
-  const arr=[...records].reverse().slice(-12),svg=$("recordChart");
-  if(!arr.length)svg.innerHTML='<text x="160" y="85" text-anchor="middle">NO DATA</text>';
-  else{
-    const vals=arr.map(x=>Number(x.value)),min=Math.min(...vals),max=Math.max(...vals),range=max-min||1;
-    const pts=vals.map((v,i)=>[20+i*(280/Math.max(1,vals.length-1)),140-((v-min)/range)*110]);
-    const path=pts.map((p,i)=>(i?"L":"M")+p[0]+" "+p[1]).join(" ");
-    svg.innerHTML=`<path d="M10 30H310 M10 85H310 M10 140H310" stroke="rgba(72,220,255,.15)" fill="none"/><path d="${path}" fill="none" stroke="#48dcff" stroke-width="2.5"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#48dcff"/>`).join("")}<text x="10" y="13">${max}</text><text x="10" y="164">${min}</text>`;
-  }
-  $("recordList").innerHTML=records.length?records.map(x=>
-    `<div class="entry"><div class="entry-top"><strong>${esc(x.name)}：${esc(x.value)}</strong><small>${dateText(x.date)}</small></div><div class="actions"><button class="btn danger" onclick="removeRecord('${x.id}')">削除</button></div></div>`
-  ).join(""):`<div class="empty">記録はありません</div>`;
-}
-
-/* AI CORE */
-async function addPrompt(){
-  const title=$("promptTitle").value.trim(),body=$("promptBody").value.trim();
-  if(!title||!body){await systemConfirm("プロンプト名と内容を入力してください。","INPUT REQUIRED");return}
-  prompts.unshift({id:Date.now(),title,body,date:Date.now()});save(KEYS.prompts,prompts);
-  $("promptTitle").value="";$("promptBody").value="";refresh();
-}
-function copyPrompt(id){
-  const x=prompts.find(v=>String(v.id)===String(id));if(!x)return;
-  if(navigator.clipboard?.writeText){
-    navigator.clipboard.writeText(x.body).then(()=>systemConfirm("プロンプトをクリップボードにコピーしました。","COPY COMPLETE")).catch(()=>fallbackCopy(x.body));
-  }else fallbackCopy(x.body);
-}
-function fallbackCopy(t){
-  const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();
-  try{document.execCommand("copy");systemConfirm("テキストをコピーしました。","COPY COMPLETE")}
-  catch(e){systemConfirm("コピーできませんでした。","SYSTEM ERROR")}
-  a.remove();
-}
-async function removePrompt(id){
-  if(!await systemConfirm("このプロンプトを削除しますか？","DELETE PROMPT"))return;
-  prompts=prompts.filter(x=>String(x.id)!==String(id));save(KEYS.prompts,prompts);refresh();
-}
-function renderPrompts(){
-  if(!$("promptList"))return;
-  $("promptList").innerHTML=prompts.length?prompts.map(x=>
-    `<div class="entry"><strong>${esc(x.title)}</strong><p>${esc(x.body)}</p><div class="actions"><button class="btn primary" onclick="copyPrompt('${x.id}')">コピー</button><button class="btn danger" onclick="removePrompt('${x.id}')">削除</button></div></div>`
-  ).join(""):`<div class="empty">保存されたプロンプトはありません</div>`;
-}
-
-/* SCANNER */
-function webSearch(e){e.preventDefault();quickSearch("Google")}
-async function quickSearch(engine){
-  const q=$("webQuery").value.trim();
-  if(!q){await systemConfirm("検索キーワードを入力してください。","SEARCH INPUT");return}
-  const base=engine==="Bing"?"https://www.bing.com/search?q=":"https://www.google.com/search?q=";
-  window.open(base+encodeURIComponent(q),"_blank");
-}
-async function addBookmark(){
-  const name=$("bookmarkName").value.trim();let url=$("bookmarkUrl").value.trim();
-  if(!name||!url){await systemConfirm("サイト名とURLを入力してください。","INPUT REQUIRED");return}
-  if(!/^https?:\/\//i.test(url))url="https://"+url;
-  try{new URL(url)}catch(e){await systemConfirm("URLの形式を確認してください。","INVALID URL");return}
-  bookmarks.unshift({id:Date.now(),name,url});save(KEYS.bookmarks,bookmarks);
-  $("bookmarkName").value="";$("bookmarkUrl").value="";refresh();
-}
-async function removeBookmark(id){
-  if(!await systemConfirm("このブックマークを削除しますか？","DELETE BOOKMARK"))return;
-  bookmarks=bookmarks.filter(x=>String(x.id)!==String(id));save(KEYS.bookmarks,bookmarks);refresh();
-}
-function renderBookmarks(){
-  if(!$("bookmarkList"))return;
-  $("bookmarkList").innerHTML=bookmarks.length?bookmarks.map(x=>
-    `<div class="entry"><strong>${esc(x.name)}</strong><p><a class="bookmark-link" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url)}</a></p><div class="actions"><button class="btn danger" onclick="removeBookmark('${x.id}')">削除</button></div></div>`
-  ).join(""):`<div class="empty">ブックマークはありません</div>`;
-}
-
-/* ARCHIVE */
-function exportData(){
-  const data={version:1,exportedAt:new Date().toISOString(),memos,missions,records,prompts,bookmarks,quickMemo:localStorage.getItem(QUICK_MEMO_KEY)||"",simpleMemo:localStorage.getItem(SIMPLE_MEMO_KEY)||""};
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
-  const url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download="intelligence-backup.json";a.click();URL.revokeObjectURL(url);
-}
-async function importData(e){
-  const file=e.target.files[0];if(!file)return;
-  const reader=new FileReader();
-  reader.onload=async()=>{
-    try{
-      const d=JSON.parse(reader.result);if(!d||typeof d!=="object")throw Error();
-      const ok=await systemConfirm("現在のデータをバックアップ内容に置き換えます。事前に必要なデータをバックアップしてください。","RESTORE BACKUP");
-      if(!ok)return;
-      memos=Array.isArray(d.memos)?d.memos:[];
-      missions=Array.isArray(d.missions)?d.missions:[];
-      records=Array.isArray(d.records)?d.records:[];
-      prompts=Array.isArray(d.prompts)?d.prompts:[];
-      bookmarks=Array.isArray(d.bookmarks)?d.bookmarks:[];
-      if(typeof d.quickMemo==="string"){localStorage.setItem(QUICK_MEMO_KEY,d.quickMemo);$("quickMemo").value=d.quickMemo}
-      Object.entries({[KEYS.memos]:memos,[KEYS.missions]:missions,[KEYS.records]:records,[KEYS.prompts]:prompts,[KEYS.bookmarks]:bookmarks}).forEach(([k,v])=>save(k,v));
-      if(typeof d.simpleMemo==="string"){localStorage.setItem(SIMPLE_MEMO_KEY,d.simpleMemo);loadSimpleMemo()}
-      refresh();await systemConfirm("バックアップデータの復元が完了しました。","RESTORE COMPLETE");
-    }catch(err){await systemConfirm("ファイルを読み込めませんでした。JSON形式を確認してください。","RESTORE ERROR")}
-    finally{e.target.value=""}
-  };
-  reader.readAsText(file);
-}
-
-refresh();
-renderCalendar();
+renderAll();
 </script>
 
 <script>
-// PWA: cache the app shell for offline launch. User data remains in this
-// browser/device's own localStorage and is never sent to the service worker.
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('PWA registration failed:', err));
